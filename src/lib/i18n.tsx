@@ -67,6 +67,8 @@ const DICT = {
   footer: { en: 'A fan-made learning tool. Not affiliated with any artist, agency or label. Practice sentences are original.', ko: '팬메이드 학습 도구로, 아티스트·소속사·레이블과 무관해요. 연습 문장은 모두 자체 제작이에요.' },
   stageWord: { en: 'Step', ko: '단계' },
   skip: { en: 'Skip to content', ko: '본문으로 건너뛰기' },
+  navCourse: { en: 'Course', ko: '코스' },
+  navSyllabus: { en: 'Syllabus', ko: '강의 계획' },
   navLetters: { en: 'Letters', ko: '자모' },
   navBuild: { en: 'Build', ko: '조립' },
   navMine: { en: 'My Sentence', ko: '내 문장' },

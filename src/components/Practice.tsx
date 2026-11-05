@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Lesson } from '../data/lessons';
+import type { PracticeSet } from '../data/curriculum';
 import { decompose, disassemble } from '../lib/jamo';
 import { romanize } from '../lib/romanize';
 import { accuracy, isComplete, matchProgress, speed, stars } from '../lib/score';
@@ -8,12 +8,14 @@ import { useLang } from '../lib/i18n';
 import { Keyboard } from './Keyboard';
 
 interface Props {
-  lesson: Lesson;
+  lesson: PracticeSet;
   showRoman: boolean;
+  /** Hide the on-screen keyboard (unit tests). */
+  showKeyboard?: boolean;
   onDone: (r: Result) => void;
 }
 
-export function Practice({ lesson, showRoman, onDone }: Props) {
+export function Practice({ lesson, showRoman, showKeyboard = true, onDone }: Props) {
   const { t, lang } = useLang();
   const [idx, setIdx] = useState(0);
   const [value, setValue] = useState('');
@@ -126,7 +128,7 @@ export function Practice({ lesson, showRoman, onDone }: Props) {
       />
       <p className="muted small">{t('imeTip')}</p>
 
-      <Keyboard next={progress.nextJamo} />
+      {showKeyboard && <Keyboard next={progress.nextJamo} />}
       <span className="sr-only" data-total={totalJamo} />
     </div>
   );

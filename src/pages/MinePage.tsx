@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Lesson } from '../data/lessons';
+import type { PracticeSet } from '../data/curriculum';
 import { Practice } from '../components/Practice';
 import { SOURCE_LANGS, TranslateError, translateToKorean } from '../lib/translate';
 import { loadRoman, loadSets, saveSets, type Result, type SavedSet } from '../lib/storage';
@@ -7,12 +7,10 @@ import { useLang, type Key } from '../lib/i18n';
 
 type Pair = { source: string; ko: string };
 
-function toLesson(pairs: Pair[], title: string): Lesson {
+function toLesson(pairs: Pair[], title: string): PracticeSet {
   return {
     id: 'custom',
-    stage: 5,
     title: { en: title, ko: title },
-    desc: { en: '', ko: '' },
     items: pairs.filter((p) => p.ko.trim()).map((p) => ({ text: p.ko.trim().replace(/\s+/g, ' '), en: p.source })),
   };
 }

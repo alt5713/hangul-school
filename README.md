@@ -1,24 +1,33 @@
 # STARROAD Hangul School (한글 학교)
 
-A step-by-step Hangul reading and typing course for **foreign learners** — schools, universities and language academies.
+A structured Hangul reading and typing course for **foreign learners** — university Korean programs, schools and language academies.
 It reuses the K-pop typing idea from `STARROAD-K-POP-Typing` (jamo-level scoring, speed and accuracy) but is a **separate,
-learning-first app**: lessons instead of a song library, no login, no payments, no backend.
+learning-first app**: a unit-based course instead of a song library, no login, no payments, no backend.
 
 Visual design follows the **kstarroad.com** hub (navy `#0f1226`, yellow accent `#ffd166`, pill navigation, rounded cards).
 
-## Curriculum (absolute beginners first)
+## Course structure
 
-| Step | Page | Content |
+Built for university Korean programs and language schools. **4 levels, 23 units**, data in `src/data/curriculum.ts`.
+
+| Level | Units | Content |
 | --- | --- | --- |
-| 1 Letters | `Letters`, lessons | 14 consonants + 10 vowels with names (기역, 니은, 디귿 …), sound, example word, text-to-speech; then keyboard rows and Shift keys |
-| 2 Build syllables | `Build`, lessons | Interactive consonant + vowel (+ final) assembler showing where each part goes, the keys to press, and the sound |
-| 3 Short words | lessons | K-pop vocabulary with romanization and English meaning |
-| 4 Short sentences | lessons | Greetings and original fan phrases |
-| 5 Long sentences | lessons | Longer sentences with spacing and endings |
-| + My Sentence | `My Sentence` | Learner writes a sentence in their own language -> translated to Korean (editable) -> typed on the keyboard. Sets can be saved |
+| 1 Hangul Foundations | 1–10 | basic vowels → ㄱㄴㄷㄹㅁ → ㅂㅅㅈㅊ → ㅋㅌㅍㅎ → y-vowels, ㅐㅔ → tense consonants → compound vowels → batchim I → batchim II (sound rules, double finals) → review |
+| 2 First Words | 11–15 | greetings & classroom, numbers & days, family, food & places, K-pop & Korean Wave |
+| 3 Short Sentences | 16–20 | 이에요/예요, 은/는·이/가, 을/를 + 해요, 에/에서, 안 + questions |
+| 4 Long Sentences | 21–23 | self-introduction, daily routine, trip plans |
 
-An on-screen 2-set keyboard highlights the next key (incl. Shift), so learners without a Korean keyboard can still practice.
-Lessons live in `src/data/lessons.ts`; add a lesson by adding an object there.
+Every unit follows the same steps:
+
+`Learn` (key points, new letters with names and sounds, syllable/batchim chart, word list with audio) →
+`Build blocks` (Level 1, limited to letters learned so far) → `Find the keys` → `Type syllables` → `Type words / sentences` →
+`Quiz` (reading / meaning / listening, pass 70%) → `Unit test` (no keyboard, no romanization, pass 85%).
+Passing the unit test unlocks the next unit; instructors can unlock everything under **My Class**.
+
+**Level 1 only uses letters already introduced** — `tests/curriculum.test.ts` fails if a word contains a letter from a later unit.
+
+Extra tools: `Letters` (full jamo reference), `Build` (free block builder), `Keyboard` (2-set layout), `My Sentence`
+(learner's own sentence → Korean → typing), `Syllabus` (printable unit table with goals and estimated time).
 
 ### Translation
 

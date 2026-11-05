@@ -3,18 +3,19 @@ import { useLang } from '../lib/i18n';
 
 const LINKS = [
   { to: '/', k: 'navHome' },
+  { to: '/course', k: 'navCourse' },
   { to: '/letters', k: 'navLetters' },
   { to: '/build', k: 'navBuild' },
-  { to: '/lessons', k: 'navLessons' },
-  { to: '/mine', k: 'navMine' },
   { to: '/keyboard', k: 'navKeyboard' },
+  { to: '/mine', k: 'navMine' },
   { to: '/class', k: 'navClass' },
+  { to: '/syllabus', k: 'navSyllabus' },
 ] as const;
 
 export function Layout({ route, children }: { route: string; children: ReactNode }) {
   const { t, lang, setLang } = useLang();
   const section = '/' + (route.split('/')[1] ?? '');
-  const current = section === '/lesson' ? '/lessons' : section;
+  const current = section === '/unit' ? '/course' : section;
   return (
     <>
       <a className="sr-skip" href="#main">{t('skip')}</a>
