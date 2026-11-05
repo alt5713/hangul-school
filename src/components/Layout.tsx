@@ -1,0 +1,49 @@
+import type { ReactNode } from 'react';
+import { useLang } from '../lib/i18n';
+
+const LINKS = [
+  { to: '/', k: 'navHome' },
+  { to: '/letters', k: 'navLetters' },
+  { to: '/build', k: 'navBuild' },
+  { to: '/lessons', k: 'navLessons' },
+  { to: '/mine', k: 'navMine' },
+  { to: '/keyboard', k: 'navKeyboard' },
+  { to: '/class', k: 'navClass' },
+] as const;
+
+export function Layout({ route, children }: { route: string; children: ReactNode }) {
+  const { t, lang, setLang } = useLang();
+  const section = '/' + (route.split('/')[1] ?? '');
+  const current = section === '/lesson' ? '/lessons' : section;
+  return (
+    <>
+      <a className="sr-skip" href="#main">{t('skip')}</a>
+      <header className="sr-header">
+        <div className="sr-header-row">
+          <a className="sr-brand" href="#/">★ {t('brand')} <span className="sr-sub">{t('sub')}</span></a>
+          <div className="sr-lang" role="group" aria-label="Language / 언어">
+            {(['en', 'ko'] as const).map((l) => (
+              <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}>
+                {l.toUpperCase()}
+              </button>
+            ))}
+          </div>
+        </div>
+        <nav className="sr-nav" aria-label="Main">
+          <ul>
+            {LINKS.map((l) => (
+              <li key={l.to}>
+                <a href={`#${l.to}`} aria-current={current === l.to ? 'page' : undefined}>{t(l.k)}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>
+      <main id="main">{children}</main>
+      <footer className="sr-footer">
+        <p className="sr-notice">★ {t('brand')} {t('sub')}</p>
+        <p className="sr-copy">{t('footer')}</p>
+      </footer>
+    </>
+  );
+}

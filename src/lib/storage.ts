@@ -1,0 +1,85 @@
+/** All data is kept on the learner's device (localStorage). No account or server is needed. */
+export interface Result {
+  lessonId: string;
+  date: string; // ISO
+  speed: number;
+  accuracy: number;
+  stars: number;
+  seconds: number;
+}
+
+export interface Profile {
+  name: string;
+  classCode: string;
+}
+
+const K_RESULTS = 'hs.results.v1';
+const K_PROFILE = 'hs.profile.v1';
+const K_LANG = 'hs.lang.v1';
+const K_ROMAN = 'hs.roman.v1';
+
+function read<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+function write(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* storage unavailable (private mode) - the app still works, progress just isn't saved */
+  }
+}
+
+export const loadResults = () => read<Result[]>(K_RESULTS, []);
+export function saveResult(r: Result) {
+  write(K_RESULTS, [...loadResults(), r].slice(-500));
+}
+export function clearResults() {
+  write(K_RESULTS, []);
+}
+export const loadProfile = () => read<Profile>(K_PROFILE, { name: '', classCode: '' });
+export const saveProfile = (p: Profile) => write(K_PROFILE, p);
+export const loadLang = () => read<'en' | 'ko'>(K_LANG, navigator.language?.startsWith('ko') ? 'ko' : 'en');
+export const saveLang = (l: 'en' | 'ko') => write(K_LANG, l);
+export const loadRoman = () => read<boolean>(K_ROMAN, true);
+export const saveRoman = (v: boolean) => write(K_ROMAN, v);
+
+/** Best result per lesson. */
+export function bestByLesson(results: Result[]) {
+  const best: Record<string, Result> = {};
+  for (const r of results) {
+    const b = best[r.lessonId];
+    if (!b || r.stars > b.stars || (r.stars === b.stars && r.accuracy > b.accuracy)) best[r.lessonId] = r;
+  }
+  return best;
+}
+
+function csvCell(v: string | number) {
+  const s = String(v);
+  // Neutralise spreadsheet formula injection from the free-text name field.
+  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+}
+
+export function resultsToCsv(profile: Profile, results: Result[]) {
+  const head = ['name', 'class_code', 'lesson', 'date', 'speed', 'accuracy', 'stars', 'seconds'];
+  const rows = results.map((r) =>
+    [profile.name, profile.classCode, r.lessonId, r.date, r.speed, r.accuracy, r.stars, r.seconds].map(csvCell).join(',')
+  );
+  return [head.join(','), ...rows].join('\n');
+}
+
+export interface SavedSet {
+  id: string;
+  date: string;
+  items: { source: string; ko: string }[];
+}
+const K_SETS = 'hs.sets.v1';
+export const loadSets = () => read<SavedSet[]>(K_SETS, []);
+export function saveSets(sets: SavedSet[]) {
+  write(K_SETS, sets.slice(-20));
+}
