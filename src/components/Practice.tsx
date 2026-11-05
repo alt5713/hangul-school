@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Lesson } from '../data/lessons';
-import { disassemble } from '../lib/jamo';
+import { decompose, disassemble } from '../lib/jamo';
+import { romanize } from '../lib/romanize';
 import { accuracy, isComplete, matchProgress, speed, stars } from '../lib/score';
 import { saveResult, type Result } from '../lib/storage';
 import { useLang } from '../lib/i18n';
@@ -79,6 +80,8 @@ export function Practice({ lesson, showRoman, onDone }: Props) {
 
   const liveAcc = accuracy(typedJamo.current, typedJamo.current + errors.current);
   const liveSpeed = elapsed > 0 ? speed(typedJamo.current, Math.max(elapsed, 3000)) : 0;
+  const parts = Array.from(item.text).length === 1 ? decompose(item.text) : null;
+  const breakdown = parts ? [parts.initial, parts.vowel, parts.final].filter(Boolean).join(' + ') + ` = ${item.text}` : '';
   const chars = Array.from(item.text);
   const typedChars = Array.from(value);
 
@@ -102,7 +105,8 @@ export function Practice({ lesson, showRoman, onDone }: Props) {
             return <span key={i} className={`ch ${cls}`}>{c === ' ' ? ' ' : c}</span>;
           })}
         </div>
-        {showRoman && item.roman && <div className="p-roman">{item.roman}</div>}
+        {breakdown && <div className="p-break" lang="ko">{breakdown}</div>}
+        {showRoman && <div className="p-roman">{item.roman ?? romanize(item.text)}</div>}
         {item.en && <div className="p-en">{item.en}</div>}
       </div>
 

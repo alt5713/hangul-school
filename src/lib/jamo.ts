@@ -67,3 +67,43 @@ export function keyForJamo(j: string): { key: string; shift: boolean } | null {
 export function isHangulJamoOrSyllable(ch: string): boolean {
   return /[ㄱ-ㆎ가-힣]/.test(ch);
 }
+
+/* ---------- Syllable assembly (combination principle) ---------- */
+export const INITIALS = CHO;
+export const VOWELS = JUNG;
+export const FINALS = JONG;
+
+const VERTICAL = new Set('ㅏㅐㅑㅒㅓㅔㅕㅖㅣ'.split(''));
+const HORIZONTAL = new Set('ㅗㅛㅜㅠㅡ'.split(''));
+
+/** Where the vowel sits relative to the initial consonant. */
+export function vowelShape(v: string): 'side' | 'below' | 'mixed' {
+  return VERTICAL.has(v) ? 'side' : HORIZONTAL.has(v) ? 'below' : 'mixed';
+}
+
+export function compose(initial: string, vowel: string, final = ''): string {
+  const ci = CHO.indexOf(initial);
+  const vi = JUNG.indexOf(vowel);
+  const fi = final ? JONG.indexOf(final) : 0;
+  if (ci < 0 || vi < 0 || fi < 0) return '';
+  return String.fromCharCode(0xac00 + ci * 588 + vi * 28 + fi);
+}
+
+/** Split one syllable into [initial, vowel, final] without breaking compound jamo. */
+export function decompose(ch: string): { initial: string; vowel: string; final: string } | null {
+  const code = ch.charCodeAt(0);
+  if (ch.length !== 1 || code < 0xac00 || code > 0xd7a3) return null;
+  const n = code - 0xac00;
+  return { initial: CHO[Math.floor(n / 588)], vowel: JUNG[Math.floor((n % 588) / 28)], final: JONG[n % 28] };
+}
+
+/** Jamo that sound-name learners need: 기역, 니은, 디귿 ... */
+export const JAMO_NAMES: Record<string, { ko: string; roman: string }> = {
+  ㄱ: { ko: '기역', roman: 'giyeok' }, ㄴ: { ko: '니은', roman: 'nieun' }, ㄷ: { ko: '디귿', roman: 'digeut' },
+  ㄹ: { ko: '리을', roman: 'rieul' }, ㅁ: { ko: '미음', roman: 'mieum' }, ㅂ: { ko: '비읍', roman: 'bieup' },
+  ㅅ: { ko: '시옷', roman: 'siot' }, ㅇ: { ko: '이응', roman: 'ieung' }, ㅈ: { ko: '지읒', roman: 'jieut' },
+  ㅊ: { ko: '치읓', roman: 'chieut' }, ㅋ: { ko: '키읔', roman: 'kieuk' }, ㅌ: { ko: '티읕', roman: 'tieut' },
+  ㅍ: { ko: '피읖', roman: 'pieup' }, ㅎ: { ko: '히읗', roman: 'hieut' },
+  ㄲ: { ko: '쌍기역', roman: 'ssang-giyeok' }, ㄸ: { ko: '쌍디귿', roman: 'ssang-digeut' },
+  ㅃ: { ko: '쌍비읍', roman: 'ssang-bieup' }, ㅆ: { ko: '쌍시옷', roman: 'ssang-siot' }, ㅉ: { ko: '쌍지읒', roman: 'ssang-jieut' },
+};

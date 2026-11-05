@@ -5,6 +5,9 @@ import { Lessons } from './pages/Lessons';
 import { LessonPage } from './pages/LessonPage';
 import { KeyboardPage } from './pages/KeyboardPage';
 import { ClassPage } from './pages/ClassPage';
+import { LettersPage } from './pages/LettersPage';
+import { BuildPage } from './pages/BuildPage';
+import { MinePage } from './pages/MinePage';
 import { useLang } from './lib/i18n';
 
 function currentRoute() {
@@ -37,6 +40,9 @@ export default function App() {
   else if (section === 'lesson' && arg) page = <LessonPage key={arg} id={arg} />;
   else if (section === 'keyboard') page = <KeyboardPage />;
   else if (section === 'class') page = <ClassPage />;
+  else if (section === 'letters') page = <LettersPage />;
+  else if (section === 'build') page = <BuildPage />;
+  else if (section === 'mine') page = <MinePage />;
   else page = <Home />;
 
   return <Layout route={route}>{page}</Layout>;

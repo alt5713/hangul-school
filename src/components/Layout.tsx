@@ -3,7 +3,10 @@ import { useLang } from '../lib/i18n';
 
 const LINKS = [
   { to: '/', k: 'navHome' },
+  { to: '/letters', k: 'navLetters' },
+  { to: '/build', k: 'navBuild' },
   { to: '/lessons', k: 'navLessons' },
+  { to: '/mine', k: 'navMine' },
   { to: '/keyboard', k: 'navKeyboard' },
   { to: '/class', k: 'navClass' },
 ] as const;

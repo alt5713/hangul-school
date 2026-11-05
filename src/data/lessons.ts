@@ -1,3 +1,5 @@
+import { JAMO_NAMES } from '../lib/jamo';
+
 export interface Item {
   text: string;
   /** Romanization shown under the text (beginners). */
@@ -8,21 +10,28 @@ export interface Item {
 
 export interface Lesson {
   id: string;
-  stage: 1 | 2 | 3 | 4;
+  stage: 1 | 2 | 3 | 4 | 5;
   title: { en: string; ko: string };
   desc: { en: string; ko: string };
   items: Item[];
 }
 
 export const STAGES = [
-  { n: 1, en: 'Letters', ko: '글자 익히기', descEn: 'Learn the keyboard, one row at a time.', descKo: '자판을 한 줄씩 익혀요.' },
-  { n: 2, en: 'Syllables', ko: '음절', descEn: 'Combine consonants and vowels into blocks.', descKo: '자음과 모음을 합쳐 글자를 만들어요.' },
-  { n: 3, en: 'K-pop Words', ko: 'K-POP 단어', descEn: 'Everyday words from the world of K-pop.', descKo: 'K-POP 세계의 일상 단어들.' },
-  { n: 4, en: 'Sentences', ko: '문장', descEn: 'Greetings and fan phrases, typed whole.', descKo: '인사말과 팬 문장을 통째로 쳐요.' },
+  { n: 1, en: 'Letters', ko: '자음과 모음', descEn: 'Meet the consonants and vowels and find them on the keyboard.', descKo: '자음과 모음을 만나고 자판에서 찾아요.' },
+  { n: 2, en: 'Build Syllables', ko: '글자 조립', descEn: 'Put consonants and vowels together to build Hangul blocks.', descKo: '자음과 모음을 합쳐 한글 글자를 조립해요.' },
+  { n: 3, en: 'Short Words', ko: '짧은 단어', descEn: 'Everyday words from the world of K-pop.', descKo: 'K-POP 세계의 일상 단어들.' },
+  { n: 4, en: 'Short Sentences', ko: '짧은 문장', descEn: 'Greetings and fan phrases.', descKo: '인사말과 팬 문장.' },
+  { n: 5, en: 'Long Sentences', ko: '긴 문장', descEn: 'Longer sentences with spacing and endings.', descKo: '띄어쓰기와 어미가 있는 긴 문장.' },
 ] as const;
 
+const VOWEL_NAMES: Record<string, string> = {
+  ㅏ: '아', ㅓ: '어', ㅗ: '오', ㅜ: '우', ㅡ: '으', ㅣ: '이', ㅑ: '야', ㅕ: '여', ㅛ: '요', ㅠ: '유', ㅐ: '애', ㅔ: '에', ㅒ: '얘', ㅖ: '예',
+};
 const j = (chars: string, romans: string[]): Item[] =>
-  chars.split('').map((text, i) => ({ text, roman: romans[i] }));
+  chars.split('').map((text, i) => {
+    const n = JAMO_NAMES[text];
+    return { text, roman: romans[i], en: n ? `${n.ko} (${n.roman})` : VOWEL_NAMES[text] ? `“${VOWEL_NAMES[text]}”` : undefined };
+  });
 
 export const LESSONS: Lesson[] = [
   {
@@ -181,6 +190,32 @@ export const LESSONS: Lesson[] = [
       { text: '콘서트에서 만나요', roman: 'konseoteueseo mannayo', en: "See you at the concert" },
       { text: '한글은 정말 재미있어요', roman: 'hangeureun jeongmal jaemiisseoyo', en: 'Hangul is really fun' },
       { text: '매일 조금씩 연습해요', roman: 'maeil jogeumssik yeonseuphaeyo', en: 'I practice a little every day' },
+    ],
+  },
+  {
+    id: 'long-1',
+    stage: 5,
+    title: { en: 'My Korean Study', ko: '나의 한국어 공부' },
+    desc: { en: 'Long sentences about learning and music', ko: '공부와 음악에 대한 긴 문장' },
+    items: [
+      { text: '저는 한국어를 배우고 있는 학생이고 매일 한글을 연습해요', en: 'I am a student learning Korean and I practice Hangul every day' },
+      { text: '한글은 자음과 모음을 조합해서 만드는 아주 과학적인 글자예요', en: 'Hangul is a very scientific alphabet made by combining consonants and vowels' },
+      { text: '처음에는 어렵지만 조금씩 연습하면 누구나 빠르게 칠 수 있어요', en: 'It is hard at first, but anyone can type fast with a little practice' },
+      { text: '좋아하는 노래의 제목을 한글로 직접 쓸 수 있다면 정말 멋질 거예요', en: "It would be great to write my favorite song's title in Hangul myself" },
+      { text: '천천히 정확하게 치는 것이 빠르게 치는 것보다 더 중요해요', en: 'Typing slowly and accurately matters more than typing fast' },
+    ],
+  },
+  {
+    id: 'long-2',
+    stage: 5,
+    title: { en: 'Trip & Friends', ko: '여행과 친구' },
+    desc: { en: 'Long sentences about plans and friends', ko: '계획과 친구에 대한 긴 문장' },
+    items: [
+      { text: '주말에는 친구들과 함께 콘서트에 가서 신나게 노래를 부르고 싶어요', en: 'On weekends I want to go to a concert with friends and sing happily' },
+      { text: '서울에 가면 맛있는 떡볶이를 먹고 지하철을 타고 여기저기 구경할 거예요', en: "When I go to Seoul I'll eat tteokbokki and ride the subway to see the sights" },
+      { text: '방학 동안 한국에 가서 한국어를 더 열심히 공부하고 싶어요', en: 'During vacation I want to go to Korea and study Korean harder' },
+      { text: '우리 반 친구들은 모두 한국 음악을 좋아해서 매주 함께 모여요', en: 'All my classmates love Korean music, so we meet every week' },
+      { text: '선생님께서 오늘 새로운 단어를 열 개나 가르쳐 주셨어요', en: 'The teacher taught us ten new words today' },
     ],
   },
 ];

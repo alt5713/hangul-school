@@ -72,3 +72,14 @@ export function resultsToCsv(profile: Profile, results: Result[]) {
   );
   return [head.join(','), ...rows].join('\n');
 }
+
+export interface SavedSet {
+  id: string;
+  date: string;
+  items: { source: string; ko: string }[];
+}
+const K_SETS = 'hs.sets.v1';
+export const loadSets = () => read<SavedSet[]>(K_SETS, []);
+export function saveSets(sets: SavedSet[]) {
+  write(K_SETS, sets.slice(-20));
+}

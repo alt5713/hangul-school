@@ -40,3 +40,34 @@ describe('score', () => {
     expect(stars(50)).toBe(0);
   });
 });
+
+import { compose, decompose, vowelShape } from '../src/lib/jamo';
+import { splitSentences } from '../src/lib/translate';
+import { romanize } from '../src/lib/romanize';
+
+describe('assembly', () => {
+  it('composes and decomposes syllables', () => {
+    expect(compose('ㄱ', 'ㅏ')).toBe('가');
+    expect(compose('ㅎ', 'ㅏ', 'ㄴ')).toBe('한');
+    expect(compose('ㄱ', 'ㅘ', 'ㅂ')).toBe('괍');
+    expect(decompose('한')).toEqual({ initial: 'ㅎ', vowel: 'ㅏ', final: 'ㄴ' });
+    expect(decompose('과')).toEqual({ initial: 'ㄱ', vowel: 'ㅘ', final: '' });
+    expect(decompose('a')).toBeNull();
+  });
+  it('knows vowel shapes', () => {
+    expect(vowelShape('ㅏ')).toBe('side');
+    expect(vowelShape('ㅗ')).toBe('below');
+    expect(vowelShape('ㅘ')).toBe('mixed');
+  });
+});
+
+describe('translate helpers', () => {
+  it('splits sentences by line and punctuation', () => {
+    expect(splitSentences('Hello. How are you?\nI like music')).toEqual(['Hello.', 'How are you?', 'I like music']);
+    expect(splitSentences('   ')).toEqual([]);
+  });
+  it('romanizes approximately', () => {
+    expect(romanize('한글')).toBe('hangeul');
+    expect(romanize('노래')).toBe('norae');
+  });
+});
