@@ -4,6 +4,7 @@ import { Builder } from '../components/Builder';
 import { LearnStep } from '../components/LearnStep';
 import { PracticeRunner } from '../components/PracticeRunner';
 import { Quiz } from '../components/Quiz';
+import { award, stepXp } from '../lib/game';
 import { isUnlocked, loadProgress, markStep } from '../lib/progress';
 import { loadRoman, saveResult, saveRoman } from '../lib/storage';
 import { stars } from '../lib/score';
@@ -27,7 +28,9 @@ export function StepPage({ unitId, step }: { unitId: string; step: StepId }) {
   const nextLabel = nextId ? `${stepTitle(unit, nextId)[lang]} →` : nextUnit ? `${L('Next unit', '다음 유닛')}: ${nextUnit.title[lang]} →` : `${L('Course', '코스')} →`;
   const nextLink = <a className="btn primary" href={nextHref}>{nextLabel}</a>;
   const mark = (score: number, pass: boolean) => {
+    const first = !loadProgress()[unit.id]?.[step]?.pass;
     markStep(unit.id, step, score, pass);
+    if (pass) award({ xp: stepXp(step, score, first) });
     setTick((x) => x + 1);
   };
   const title = stepTitle(unit, step);
@@ -39,7 +42,11 @@ export function StepPage({ unitId, step }: { unitId: string; step: StepId }) {
       <>
         {step === 'learn' ? <LearnStep unit={unit} /> : <Builder {...builderParts(unit)} />}
         <p className="row" style={{ marginTop: 20 }}>
-          <a className="btn primary" href={nextHref} onClick={() => markStep(unit.id, step, 100, true)}>{L('Done', '완료')} · {nextLabel}</a>
+          <a className="btn primary" href={nextHref} onClick={() => {
+            const first = !loadProgress()[unit.id]?.[step]?.pass;
+            markStep(unit.id, step, 100, true);
+            award({ xp: stepXp(step, 100, first) });
+          }}>{L('Done', '완료')} · {nextLabel}</a>
         </p>
       </>
     );
