@@ -51,11 +51,18 @@ Fan-made: not affiliated with any artist, agency or label.
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # jamo + scoring tests
+npm test         # jamo, scoring, progress and curriculum tests
 npm run build    # type-check + production build into dist/
 ```
 
 Output is a static site (hash routing, relative base), deployable to Firebase Hosting, GitHub Pages or any static host.
+
+## Accessibility
+
+Skip link, labelled landmarks, `aria-current`/`aria-pressed` states, visible focus rings, reduced-motion support.
+The `<html lang>` follows the UI language; the typing input announces its target text and flags mismatches
+(`aria-invalid` plus a polite status message). Checked at 390px width with no horizontal scroll.
+Not checked with a real screen reader (NVDA, VoiceOver, TalkBack).
 
 ## Roadmap
 
@@ -63,4 +70,4 @@ Output is a static site (hash routing, relative base), deployable to Firebase Ho
 - More UI languages (JA, ZH, VI, ES) — add keys in `src/lib/i18n.tsx`
 - Optional "lyrics mode" using licensed or user-supplied lyrics
 - Server-side translation proxy (see Translation)
-- Audio pronunciation for each item
+- Recorded audio (current pronunciation uses the browser's text-to-speech, which varies by device)

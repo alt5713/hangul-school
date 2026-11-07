@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { loadLang, saveLang } from './storage';
 
 export type Lang = 'en' | 'ko';
@@ -42,6 +42,7 @@ const DICT = {
   accuracy: { en: 'Accuracy', ko: '정확도' },
   time: { en: 'Time', ko: '시간' },
   itemOf: { en: 'Item', ko: '문항' },
+  typoHint: { en: 'Not matching. Press Backspace and try again.', ko: '맞지 않아요. 지우고 다시 쳐 보세요.' },
   imeTip: { en: 'Keep your input language on Korean. It moves on automatically when you finish.', ko: '입력 언어를 한국어로 두세요. 다 치면 자동으로 다음으로 넘어가요.' },
   done: { en: 'Lesson complete!', ko: '레슨 완료!' },
   retry: { en: 'Try again', ko: '다시 하기' },
@@ -121,6 +122,9 @@ const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: Key) 
 
 export function LangProvider({ children }: { children: ReactNode }) {
   const [lang, setL] = useState<Lang>(loadLang);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
   const setLang = (l: Lang) => {
     setL(l);
     saveLang(l);

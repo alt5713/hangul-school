@@ -124,9 +124,12 @@ export function Practice({ lesson, showRoman, showKeyboard = true, onDone }: Pro
         autoCorrect="off"
         autoCapitalize="off"
         spellCheck={false}
-        aria-label={`${lesson.title[lang]} ${idx + 1}`}
+        aria-label={`${lesson.title[lang]} ${idx + 1}: ${item.text}`}
+        aria-invalid={progress.isError}
+        aria-describedby="ime-tip"
       />
-      <p className="muted small">{t('imeTip')}</p>
+      <p id="ime-tip" className="muted small">{t('imeTip')}</p>
+      <p className="sr-only" role="status" lang="ko">{progress.isError ? t('typoHint') : ''}</p>
 
       {showKeyboard && <Keyboard next={progress.nextJamo} />}
       <span className="sr-only" data-total={totalJamo} />
