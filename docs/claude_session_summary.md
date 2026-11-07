@@ -23,4 +23,4 @@ PR #1 had no docs/SUMMARY file. Remaining scope was taken from the PR body and R
 - Which translation backend should be used in production?
 - Are JA/ZH/VI/ES UI languages needed for the first class pilot?
 
-Last commit hash and PR link: see the PR #1 page (https://github.com/alt5713/hangul-school/pull/1); the hash is the head of the branch.
+Code commit: d93f8d0 (a later commit adds only this line). PR: https://github.com/alt5713/hangul-school/pull/1
