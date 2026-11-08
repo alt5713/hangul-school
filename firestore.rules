@@ -1,0 +1,52 @@
+rules_version = '2';
+
+// STARROAD Hangul School: class backend rules (new Firebase project, separate from K-Pop Typing).
+// Clients only READ. Every write (create class, join, submit round, hide/show, leave) goes through Cloud Functions
+// (Admin SDK bypasses these rules), so a student cannot edit their own XP or rank.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isOwner(classId) {
+      return signedIn() && get(/databases/$(database)/documents/classes/$(classId)).data.ownerUid == request.auth.uid;
+    }
+    function isMember(classId) {
+      return signedIn() && exists(/databases/$(database)/documents/classes/$(classId)/members/$(request.auth.uid));
+    }
+
+    // Class info: its teacher and its members. The join code is stored here, so only members and the owner can read it.
+    match /classes/{classId} {
+      allow read: if signedIn() && (resource.data.ownerUid == request.auth.uid || isMember(classId));
+      allow write: if false;
+
+      // Leaderboard rows. Students see rows that are not hidden, plus their own row. The teacher sees all.
+      // A student's list query must therefore include where('hidden', '==', false).
+      match /members/{uid} {
+        allow read: if signedIn() && (
+          isOwner(classId)
+          || request.auth.uid == uid
+          || (isMember(classId) && resource.data.hidden == false)
+        );
+        allow write: if false;
+      }
+    }
+
+    // Which classes a user joined. Written by functions only.
+    match /userClasses/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // code -> class lookup. Server only (prevents enumerating codes).
+    match /classCodes/{code} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
