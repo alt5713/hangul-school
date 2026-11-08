@@ -10,6 +10,7 @@ import { KeyboardPage } from './pages/KeyboardPage';
 import { ClassPage } from './pages/ClassPage';
 import { LettersPage } from './pages/LettersPage';
 import { BuildPage } from './pages/BuildPage';
+import { ClassroomPage } from './pages/ClassroomPage';
 import { MinePage } from './pages/MinePage';
 import { useLang } from './lib/i18n';
 
@@ -44,6 +45,7 @@ export default function App() {
   else if (section === 'unit' && arg) page = <UnitPage key={arg} id={arg} />;
   else if (section === 'syllabus') page = <SyllabusPage />;
   else if (section === 'keyboard') page = <KeyboardPage />;
+  else if (section === 'classroom') page = <ClassroomPage />;
   else if (section === 'class') page = <ClassPage />;
   else if (section === 'letters') page = <LettersPage />;
   else if (section === 'build') page = <BuildPage />;

@@ -3,6 +3,7 @@ import type { PracticeSet } from '../data/curriculum';
 import type { Result } from '../lib/storage';
 import { useLang } from '../lib/i18n';
 import { awardResult, type Award } from '../lib/award';
+import { reportRound } from '../lib/classApi';
 import { LEVEL_TITLES } from '../lib/level';
 import { Practice } from './Practice';
 
@@ -22,6 +23,7 @@ export function PracticeRunner({ set, showRoman, showKeyboard, passAcc, onResult
   const [result, setResult] = useState<Result | null>(null);
   const [round, setRound] = useState(0);
   const [award, setAward] = useState<Award | null>(null);
+  const [sent, setSent] = useState<'sent' | 'skipped' | 'failed'>('skipped');
   const passed = result ? passAcc === undefined || result.accuracy >= passAcc : false;
 
   if (result)
@@ -38,13 +40,18 @@ export function PracticeRunner({ set, showRoman, showKeyboard, passAcc, onResult
             {award.streak > 1 && ` · 🔥 ${award.streak}${L(' days', '일 연속')}`}
           </p>
         )}
+        {sent !== 'skipped' && (
+          <p className={sent === 'sent' ? 'ok-text small' : 'err small'} role="status">
+            {sent === 'sent' ? L('Sent to your class.', '우리 반에 기록을 보냈어요.') : L('Could not reach the class server. Your result is saved on this device.', '반 서버에 연결하지 못했어요. 결과는 이 기기에 저장돼요.')}
+          </p>
+        )}
         {passAcc !== undefined && (
           <p className={passed ? 'ok-text' : 'err'}>
             {passed ? L(`Passed (${passAcc}% needed). Next unit unlocked.`, `통과 (기준 ${passAcc}%). 다음 유닛이 열렸어요.`) : L(`You need ${passAcc}% accuracy to pass. Slow down and try again.`, `통과하려면 정확도 ${passAcc}%가 필요해요. 천천히 다시 해 봐요.`)}
           </p>
         )}
         <p className="row">
-          <button className="btn ghost" onClick={() => { setResult(null); setAward(null); setRound(round + 1); }}>{t('retry')}</button>
+          <button className="btn ghost" onClick={() => { setResult(null); setAward(null); setSent('skipped'); setRound(round + 1); }}>{t('retry')}</button>
           {(passed || passAcc === undefined) && next}
         </p>
       </section>
@@ -58,6 +65,7 @@ export function PracticeRunner({ set, showRoman, showKeyboard, passAcc, onResult
       showKeyboard={showKeyboard}
       onDone={(r) => {
         setAward(awardResult(r));
+        reportRound(r).then(setSent);
         setResult(r);
         onResult(r, passAcc === undefined || r.accuracy >= passAcc);
       }}

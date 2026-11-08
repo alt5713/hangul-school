@@ -9,6 +9,7 @@ const DICT = {
   navHome: { en: 'Home', ko: '홈' },
   navLessons: { en: 'Lessons', ko: '레슨' },
   navKeyboard: { en: 'Keyboard', ko: '자판표' },
+  navClassroom: { en: 'Classroom', ko: '우리 반' },
   navClass: { en: 'My Class', ko: '내 수업' },
   heroKicker: { en: 'LEARN HANGUL THE K-POP WAY', ko: 'K-POP으로 배우는 한글' },
   heroTitle: { en: 'Read and type Hangul in a few lessons.', ko: '몇 번의 레슨으로 한글을 읽고 쳐요.' },

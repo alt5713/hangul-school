@@ -8,6 +8,7 @@ const LINKS = [
   { to: '/build', k: 'navBuild' },
   { to: '/keyboard', k: 'navKeyboard' },
   { to: '/mine', k: 'navMine' },
+  { to: '/classroom', k: 'navClassroom' },
   { to: '/class', k: 'navClass' },
   { to: '/syllabus', k: 'navSyllabus' },
 ] as const;
