@@ -15,7 +15,7 @@ PR: https://github.com/alt5713/hangul-school/pull/1 (not merged, not draft). Bra
 - Headless Chromium (390px) on `vite preview`: unit 1 all 7 steps driven (typing steps scored 100% by filling the input directly; quiz answered with first option, so it did not pass, as expected), unit 2 not locked after unit 1 test pass, `#/nope` shows 404, offline banner appears when the network goes offline, no horizontal scroll. Only console error was the Google/jsDelivr font fetch blocked by the sandbox proxy.
 
 ## CI status
-See the final section below (filled after the run).
+CI run on `9a63052` (all code changes): push and pull_request runs both **completed: success** (test, tsc, build). Later commits only add this summary file; their runs were still in progress when this was written.
 
 ## Unverified
 - Real OS Korean IME (inputs were set directly), physical phones/tablets, real TTS, real screen readers, live translation API, a real Firebase project.
