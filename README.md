@@ -46,6 +46,11 @@ At the end of class each student downloads a CSV and sends it to the teacher. No
 All practice sentences are original. **Do not paste real song lyrics** into the lesson data; the K-pop theme comes from vocabulary and original lines.
 Fan-made: not affiliated with any artist, agency or label.
 
+## Project context (for AI-assisted work)
+
+`AGENTS.md` (loaded via `CLAUDE.md`) defines the working folders: `rules/` (standing principles), `workflow/` (REQ/RES log),
+`input/` (briefs and evidence), `_workspace/memory/status.md` (latest state). Start from `status.md` and the current REQ.
+
 ## Develop
 
 ```bash
