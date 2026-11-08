@@ -1,34 +1,29 @@
-# Session summary: PR #1 wrap-up
+# Session summary: CI + course MVP close-out (PR #1)
 
-## Scope found
-PR #1 had no docs/SUMMARY file. Remaining scope was taken from the PR body and README roadmap: the course (23 units) was already complete, so this session only closed gaps in accessibility, tests and docs. Roadmap items needing a backend (teacher dashboard, translation proxy) are out of scope.
+PR: https://github.com/alt5713/hangul-school/pull/1 (not merged, not draft). Branch: `claude/affectionate-ritchie-9so79p`.
 
-## Done
-- `<html lang>` now set on first load and on language switch.
-- Typing input: label includes the target text, `aria-invalid` on mismatch, polite status hint (EN/KO), `aria-describedby` for the IME tip.
-- New `tests/lib.test.ts`: score, romanize, progress unlock/best-score logic (4 tests).
-- README: accessibility section, updated test and roadmap lines.
+## What was done
+- **CI**: `.github/workflows/ci.yml` runs `npm ci`, `npm test`, `npx tsc --noEmit`, `npm run build` (Node 20) on push and pull_request. Emulator tests (`test:rules`, `test:e2e`) stay local (need Java/Firebase tools).
+- **Course flow was already wired** (4 levels, 23 units, Learn → Build → Find keys → Type → Quiz → Unit test, unlock on unit-test pass). Verified, not rebuilt. XP/combo/streak/best speed stay in localStorage.
+- **Error paths** (EN/KO, existing styles only): offline banner; "progress could not be saved" banner when localStorage fails (`src/lib/health.ts`); corrupt/invalid saved progress falls back to empty; unknown route shows a 404 page; error boundary around each page (`src/components/Notices.tsx`). The class-send failure message already existed.
+- **Tests**: new `tests/flow.test.ts` (6 tests): step order for all units, every practice step has items, exact typed text completes every item, all 23 units walk through and unlock in order, failed test does not unlock, storage failure/corrupt data.
+- README: new "CI and error handling" section.
+- No new Firebase project, rules, keys, deploys or visual system were added.
 
-## Added in follow-up (typing levels + tone)
-- Typing level/XP/combo/streak/best speed (`src/lib/level.ts`, `award.ts`, `LevelCard`), result screen shows XP and level-up.
-- Re-themed to STARROAD K-Pop Typing look (butter gradient, charcoal keycaps, amber, Space Mono/Pretendard) via CSS tokens.
-- Class backend (REQ-002): Cloud Functions (create/join/submit/hide/leave), `firestore.rules`, Classroom page, auto-send after typing. Verified on local emulators only.
-- Owner must: create the new Firebase project, enable Email/Password + Anonymous sign-in, add `.firebaserc` and `.env.local`, deploy. Nothing was deployed.
+## Test results (local)
+- `npm test`: 40 passed (5 files). `npx tsc --noEmit`: OK. `npm run build`: OK.
+- Headless Chromium (390px) on `vite preview`: unit 1 all 7 steps driven (typing steps scored 100% by filling the input directly; quiz answered with first option, so it did not pass, as expected), unit 2 not locked after unit 1 test pass, `#/nope` shows 404, offline banner appears when the network goes offline, no horizontal scroll. Only console error was the Google/jsDelivr font fetch blocked by the sandbox proxy.
 
-## Tests
-- `npm test`: 34 passed (4 files). `npm run test:rules`: 8 passed (Firestore emulator). `npm run test:e2e`: 1 passed (Auth+Functions+Firestore emulators). Browser run on emulators: teacher created class, guest joined, typed a round, both saw the row. `npx tsc --noEmit` and `npm run build`: OK.
-- Headless Chromium at 390px: /, /course, /syllabus, /letters, /unit/u1 had no horizontal scroll and no console errors; html lang switched en to ko.
+## CI status
+See the final section below (filled after the run).
 
 ## Unverified
-- Real Firebase project (deployed rules/functions), real OS Korean IME input, live translation API, real TTS voices, real screen readers, and physical phones/tablets were not tested.
+- Real OS Korean IME (inputs were set directly), physical phones/tablets, real TTS, real screen readers, live translation API, a real Firebase project.
 
 ## Remaining
-- Teacher dashboard, translation proxy, more UI languages, recorded audio.
+- Teacher dashboard beyond the class page, translation proxy, owner Firebase project setup/deploy (README Classroom section), privacy policy/consent.
 
 ## Open questions
-- Firebase project name/region for the class backend (new project agreed).
-- Privacy policy and guardian consent for students' records on the server.
-- Which translation backend should be used in production?
-- Are JA/ZH/VI/ES UI languages needed for the first class pilot?
-
-Code commit: d93f8d0 (a later commit adds only this line). PR: https://github.com/alt5713/hangul-school/pull/1
+- Should CI also run the emulator tests (needs Java + firebase-tools in the runner)?
+- Is the `npm ci` time (firebase-tools in devDependencies) acceptable, or should it move to a separate optional job?
+- Production translation backend, UI languages for the first pilot, guardian consent for server-side records (unchanged from before).
