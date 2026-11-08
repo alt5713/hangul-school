@@ -1,3 +1,4 @@
+import { reportStorage } from './health';
 import { UNITS, stepsOf, type StepId, type Unit } from '../data/curriculum';
 
 export interface StepRec {
@@ -24,12 +25,17 @@ function read<T>(key: string, fb: T): T {
 function write(key: string, v: unknown) {
   try {
     localStorage.setItem(key, JSON.stringify(v));
+    reportStorage(true);
   } catch {
+    reportStorage(false);
     /* storage unavailable */
   }
 }
 
-export const loadProgress = () => read<Progress>(K, {});
+export const loadProgress = () => {
+  const p = read<Progress>(K, {});
+  return p && typeof p === 'object' && !Array.isArray(p) ? p : {};
+};
 export const loadSettings = () => read<Settings>(KS, { unlockAll: false });
 export const saveSettings = (s: Settings) => write(KS, s);
 export const clearProgress = () => write(K, {});

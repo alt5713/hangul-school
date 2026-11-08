@@ -12,6 +12,7 @@ import { LettersPage } from './pages/LettersPage';
 import { BuildPage } from './pages/BuildPage';
 import { ClassroomPage } from './pages/ClassroomPage';
 import { MinePage } from './pages/MinePage';
+import { ErrorBoundary, NotFound, Notices } from './components/Notices';
 import { useLang } from './lib/i18n';
 
 function currentRoute() {
@@ -50,7 +51,11 @@ export default function App() {
   else if (section === 'letters') page = <LettersPage />;
   else if (section === 'build') page = <BuildPage />;
   else if (section === 'mine') page = <MinePage />;
-  else page = <Home />;
+  else if (!section) page = <Home />;
+  else page = <NotFound />;
 
-  return <Layout route={route}>{page}</Layout>;
+  return <Layout route={route}>
+      <Notices />
+      <ErrorBoundary key={route}>{page}</ErrorBoundary>
+    </Layout>;
 }

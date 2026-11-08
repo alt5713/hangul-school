@@ -1,3 +1,5 @@
+import { reportStorage } from './health';
+
 /** All data is kept on the learner's device (localStorage). No account or server is needed. */
 export interface Result {
   lessonId: string;
@@ -32,7 +34,9 @@ function read<T>(key: string, fallback: T): T {
 function write(key: string, value: unknown) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    reportStorage(true);
   } catch {
+    reportStorage(false);
     /* storage unavailable (private mode) - the app still works, progress just isn't saved */
   }
 }
