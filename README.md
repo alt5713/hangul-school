@@ -78,6 +78,16 @@ Students can hide themselves from the leaderboard or leave (their record in that
   add a `.firebaserc`, copy `.env.example` to `.env.local`, then `firebase deploy` (rules, functions, hosting).
 - Tests: `npm test` (logic, ranking), `npm run test:rules` (Firestore rules on the emulator), `npm run test:e2e` (Auth + Functions + Firestore emulators; needs Java).
 
+## CI and error handling
+
+`.github/workflows/ci.yml` runs `npm test`, `npx tsc --noEmit` and `npm run build` on every push and pull request (Node 20).
+Emulator tests (`test:rules`, `test:e2e`) need Java/Firebase tooling and are run locally, not in CI.
+
+Failure paths the learner sees (EN/KO): offline banner (lessons and typing keep working), "progress could not be saved"
+banner when localStorage is blocked or full, corrupt saved data falls back to empty, unknown routes show a 404 page, and an
+error boundary keeps a crashed page from blanking the app. `tests/flow.test.ts` walks all 23 units step by step (Learn → Build → Find keys → Type → Quiz → Unit test)
+and checks unlocking and these fallbacks. Checked headless only: real OS Korean IME and physical phones are **not verified**.
+
 ## Typing levels
 
 Separate from the unit course. After each typing round the learner earns XP: correct jamo x accuracy multiplier
