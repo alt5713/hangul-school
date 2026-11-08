@@ -4,7 +4,7 @@ A structured Hangul reading and typing course for **foreign learners** — unive
 It reuses the K-pop typing idea from `STARROAD-K-POP-Typing` (jamo-level scoring, speed and accuracy) but is a **separate,
 learning-first app**: a unit-based course instead of a song library, no login, no payments, no backend.
 
-Visual design follows the **kstarroad.com** hub (navy `#0f1226`, yellow accent `#ffd166`, pill navigation, rounded cards).
+Visual tone follows **STARROAD K-Pop Typing**: warm butter gradient, charcoal keycap buttons, amber accent, Space Mono + Pretendard.
 
 ## Course structure
 
@@ -56,6 +56,13 @@ npm run build    # type-check + production build into dist/
 ```
 
 Output is a static site (hash routing, relative base), deployable to Firebase Hosting, GitHub Pages or any static host.
+
+## Typing levels
+
+Separate from the unit course. After each typing round the learner earns XP: correct jamo x accuracy multiplier
+(x1.5 at 95%+, x1.2 at 85%+, x1 at 60%+, nothing below 60%) plus a combo bonus (longest error-free run, capped at 50).
+10 levels (`src/lib/level.ts`), daily streak, personal best speed (only counted at 85%+ accuracy). Shown on Home and on the result screen.
+Stored on the device only; class ranking needs the Firebase backend (planned, new Firebase project).
 
 ## Accessibility
 

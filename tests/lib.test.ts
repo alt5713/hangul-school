@@ -48,3 +48,34 @@ describe('progress', () => {
     expect(resumeTarget(p).unit.id).toBe(UNITS[1].id);
   });
 });
+
+import { levelInfo, nextStreak, xpFor, MAX_LEVEL } from '../src/lib/level';
+import { awardResult } from '../src/lib/award';
+
+describe('level / xp', () => {
+  it('xp: no reward under 60% accuracy, bonus for accuracy and capped combo', () => {
+    expect(xpFor(100, 50, 100)).toBe(0);
+    expect(xpFor(100, 70, 0)).toBe(100);
+    expect(xpFor(100, 90, 0)).toBe(120);
+    expect(xpFor(100, 96, 80)).toBe(200);
+  });
+  it('level thresholds and cap', () => {
+    expect(levelInfo(0).level).toBe(1);
+    expect(levelInfo(99).level).toBe(1);
+    expect(levelInfo(100)).toMatchObject({ level: 2, toNext: 150 });
+    expect(levelInfo(99999)).toMatchObject({ level: MAX_LEVEL, pct: 100, next: null });
+  });
+  it('streak: consecutive days grow, gaps reset, same day unchanged', () => {
+    expect(nextStreak({ last: '', count: 0 }, '2026-11-08').count).toBe(1);
+    expect(nextStreak({ last: '2026-11-08', count: 3 }, '2026-11-08').count).toBe(3);
+    expect(nextStreak({ last: '2026-11-08', count: 3 }, '2026-11-09').count).toBe(4);
+    expect(nextStreak({ last: '2026-11-08', count: 3 }, '2026-11-11').count).toBe(1);
+  });
+  it('awardResult accumulates xp, detects level up and new best', () => {
+    const r = { lessonId: 'x', date: '', speed: 20, accuracy: 96, stars: 3, seconds: 30, jamo: 80, maxCombo: 30 };
+    const a = awardResult(r, '2026-11-08');
+    expect(a).toMatchObject({ gained: 150, leveledUp: true, newBest: true, streak: 1 });
+    const b = awardResult({ ...r, speed: 10 }, '2026-11-09');
+    expect(b).toMatchObject({ newBest: false, streak: 2 });
+  });
+});

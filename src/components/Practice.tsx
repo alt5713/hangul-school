@@ -24,6 +24,10 @@ export function Practice({ lesson, showRoman, showKeyboard = true, onDone }: Pro
   const typedJamo = useRef(0);
   const errors = useRef(0);
   const wasError = useRef(false);
+  const combo = useRef(0);
+  const maxCombo = useRef(0);
+  const lastMatched = useRef(0);
+  const [comboShown, setComboShown] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const item = lesson.items[idx];
@@ -52,6 +56,13 @@ export function Practice({ lesson, showRoman, showKeyboard = true, onDone }: Pro
       setNow(Date.now());
     }
     const p = matchProgress(next, item.text);
+    if (p.isError) combo.current = 0;
+    else if (p.matched > lastMatched.current) {
+      combo.current += p.matched - lastMatched.current;
+      maxCombo.current = Math.max(maxCombo.current, combo.current);
+    }
+    lastMatched.current = p.isError ? lastMatched.current : p.matched;
+    setComboShown(combo.current);
     if (p.isError && !wasError.current) errors.current += 1;
     wasError.current = p.isError;
     setValue(next);
@@ -59,6 +70,7 @@ export function Practice({ lesson, showRoman, showKeyboard = true, onDone }: Pro
     if (isComplete(next, item.text)) {
       typedJamo.current += disassemble(item.text).length;
       wasError.current = false;
+      lastMatched.current = 0;
       if (idx + 1 >= lesson.items.length) {
         const ms = Date.now() - (start ?? Date.now());
         const correct = typedJamo.current;
@@ -70,6 +82,8 @@ export function Practice({ lesson, showRoman, showKeyboard = true, onDone }: Pro
           accuracy: acc,
           stars: stars(acc),
           seconds: Math.round(ms / 1000),
+          jamo: correct,
+          maxCombo: maxCombo.current,
         };
         saveResult(r);
         onDone(r);
@@ -94,6 +108,7 @@ export function Practice({ lesson, showRoman, showKeyboard = true, onDone }: Pro
         <span>{t('speed')} <b>{liveSpeed}</b></span>
         <span>{t('accuracy')} <b>{liveAcc}%</b></span>
         <span>{t('time')} <b>{Math.floor(elapsed / 1000)}s</b></span>
+        <span className={comboShown >= 10 ? 'combo hot' : 'combo'}>{t('combo')} <b>{comboShown}</b></span>
       </div>
       <div className="p-bar" aria-hidden="true">
         <div style={{ width: `${(idx / lesson.items.length) * 100}%` }} />

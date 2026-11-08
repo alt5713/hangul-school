@@ -9,8 +9,13 @@ PR #1 had no docs/SUMMARY file. Remaining scope was taken from the PR body and R
 - New `tests/lib.test.ts`: score, romanize, progress unlock/best-score logic (4 tests).
 - README: accessibility section, updated test and roadmap lines.
 
+## Added in follow-up (typing levels + tone)
+- Typing level/XP/combo/streak/best speed (`src/lib/level.ts`, `award.ts`, `LevelCard`), result screen shows XP and level-up.
+- Re-themed to STARROAD K-Pop Typing look (butter gradient, charcoal keycaps, amber, Space Mono/Pretendard) via CSS tokens.
+- Not done: class creation/join/leaderboard (needs a NEW Firebase project: Auth + Firestore + Functions; deploy, rules and keys are done by the owner).
+
 ## Tests
-- `npm test`: 19 passed (3 files). `npx tsc --noEmit` and `npm run build`: OK.
+- `npm test`: 23 passed (3 files). `npx tsc --noEmit` and `npm run build`: OK.
 - Headless Chromium at 390px: /, /course, /syllabus, /letters, /unit/u1 had no horizontal scroll and no console errors; html lang switched en to ko.
 
 ## Unverified
@@ -20,6 +25,8 @@ PR #1 had no docs/SUMMARY file. Remaining scope was taken from the PR body and R
 - Teacher dashboard, translation proxy, more UI languages, recorded audio.
 
 ## Open questions
+- Firebase project name/region for the class backend (new project agreed).
+- Privacy policy and guardian consent for students' records on the server.
 - Which translation backend should be used in production?
 - Are JA/ZH/VI/ES UI languages needed for the first class pilot?
 

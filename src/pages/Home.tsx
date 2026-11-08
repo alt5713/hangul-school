@@ -1,5 +1,6 @@
 import { LEVELS, UNITS, stepTitle } from '../data/curriculum';
 import { isUnitComplete, loadProgress, resumeTarget } from '../lib/progress';
+import { LevelCard } from '../components/LevelCard';
 import { useLang } from '../lib/i18n';
 
 export function Home() {
@@ -25,6 +26,8 @@ export function Home() {
         </a>
         <a className="btn ghost" href="#/syllabus">{L('Syllabus for instructors', '교수자용 강의 계획')}</a>
       </p>
+
+      <LevelCard />
 
       <section className="card cta" aria-labelledby="setup-h">
         <h2 id="setup-h">{t('setupTitle')}</h2>

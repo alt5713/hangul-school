@@ -6,6 +6,9 @@ export interface Result {
   accuracy: number;
   stars: number;
   seconds: number;
+  /** Correct jamo typed and longest error-free run (typing practice only). */
+  jamo?: number;
+  maxCombo?: number;
 }
 
 export interface Profile {
@@ -83,3 +86,13 @@ export const loadSets = () => read<SavedSet[]>(K_SETS, []);
 export function saveSets(sets: SavedSet[]) {
   write(K_SETS, sets.slice(-20));
 }
+
+/** Level / XP / streak state, device-local until the class backend exists. */
+export interface Game {
+  xp: number;
+  bestSpeed: number;
+  streak: { last: string; count: number };
+}
+const K_GAME = 'hs.game.v1';
+export const loadGame = () => read<Game>(K_GAME, { xp: 0, bestSpeed: 0, streak: { last: '', count: 0 } });
+export const saveGame = (g: Game) => write(K_GAME, g);
