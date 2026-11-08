@@ -62,6 +62,22 @@ npm run build    # type-check + production build into dist/
 
 Output is a static site (hash routing, relative base), deployable to Firebase Hosting, GitHub Pages or any static host.
 
+## Classroom (class backend)
+
+Teachers create a class (6-character code); students join with a nickname, type, and see a class leaderboard
+(this week / total XP / speed / accuracy). Teachers also see every student, a join code and who has been inactive for 7+ days.
+Students can hide themselves from the leaderboard or leave (their record in that class is deleted).
+
+- Stack: a **new Firebase project** (Auth + Firestore + Cloud Functions), separate from K-Pop Typing. Code: `functions/src/` (rules in `logic.ts`),
+  `firestore.rules`, `firebase.json`, client `src/lib/classApi.ts`, page `src/pages/ClassroomPage.tsx`.
+- Clients only read Firestore; every write is a Cloud Function (`createClass`, `joinClass`, `submitRound`, `setRankVisible`, `leaveClass`).
+  The server recomputes speed from jamo and seconds, validates ranges, rejects implausible speed (>150) and rapid resubmits, and computes XP itself.
+- Stored per member: nickname, XP, level, best speed, average accuracy, rounds, weekly XP, last active. No email on class documents.
+- Without `VITE_FIREBASE_*` the Classroom page shows a notice and a sample-data preview; the rest of the app is unchanged.
+- Setup by the owner (not done by this repo's automation): create the Firebase project, enable Email/Password and Anonymous sign-in,
+  add a `.firebaserc`, copy `.env.example` to `.env.local`, then `firebase deploy` (rules, functions, hosting).
+- Tests: `npm test` (logic, ranking), `npm run test:rules` (Firestore rules on the emulator), `npm run test:e2e` (Auth + Functions + Firestore emulators; needs Java).
+
 ## Typing levels
 
 Separate from the unit course. After each typing round the learner earns XP: correct jamo x accuracy multiplier
@@ -78,7 +94,7 @@ Not checked with a real screen reader (NVDA, VoiceOver, TalkBack).
 
 ## Roadmap
 
-- Teacher dashboard with class codes (Firebase Auth + Firestore, as in the K-pop app)
+- Teacher tools: delete/rename class, export, code reset; App Check; password reset
 - More UI languages (JA, ZH, VI, ES) — add keys in `src/lib/i18n.tsx`
 - Optional "lyrics mode" using licensed or user-supplied lyrics
 - Server-side translation proxy (see Translation)

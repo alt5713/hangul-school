@@ -12,14 +12,15 @@ PR #1 had no docs/SUMMARY file. Remaining scope was taken from the PR body and R
 ## Added in follow-up (typing levels + tone)
 - Typing level/XP/combo/streak/best speed (`src/lib/level.ts`, `award.ts`, `LevelCard`), result screen shows XP and level-up.
 - Re-themed to STARROAD K-Pop Typing look (butter gradient, charcoal keycaps, amber, Space Mono/Pretendard) via CSS tokens.
-- Not done: class creation/join/leaderboard (needs a NEW Firebase project: Auth + Firestore + Functions; deploy, rules and keys are done by the owner).
+- Class backend (REQ-002): Cloud Functions (create/join/submit/hide/leave), `firestore.rules`, Classroom page, auto-send after typing. Verified on local emulators only.
+- Owner must: create the new Firebase project, enable Email/Password + Anonymous sign-in, add `.firebaserc` and `.env.local`, deploy. Nothing was deployed.
 
 ## Tests
-- `npm test`: 23 passed (3 files). `npx tsc --noEmit` and `npm run build`: OK.
+- `npm test`: 34 passed (4 files). `npm run test:rules`: 8 passed (Firestore emulator). `npm run test:e2e`: 1 passed (Auth+Functions+Firestore emulators). Browser run on emulators: teacher created class, guest joined, typed a round, both saw the row. `npx tsc --noEmit` and `npm run build`: OK.
 - Headless Chromium at 390px: /, /course, /syllabus, /letters, /unit/u1 had no horizontal scroll and no console errors; html lang switched en to ko.
 
 ## Unverified
-- Real OS Korean IME input, live translation API, real TTS voices, real screen readers, and physical phones/tablets were not tested.
+- Real Firebase project (deployed rules/functions), real OS Korean IME input, live translation API, real TTS voices, real screen readers, and physical phones/tablets were not tested.
 
 ## Remaining
 - Teacher dashboard, translation proxy, more UI languages, recorded audio.
