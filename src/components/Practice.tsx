@@ -126,7 +126,7 @@ export function Practice({ lesson, showRoman, showKeyboard = true, onDone }: Pro
           {chars.map((c, i) => {
             const typed = typedChars[i];
             const cls = typed === undefined ? '' : typed === c ? 'ok' : i === typedChars.length - 1 ? 'cur' : 'bad';
-            return <span key={i} className={`ch ${cls}`}>{c === ' ' ? ' ' : c}</span>;
+            return <span key={i} className={`ch ${cls}`}>{c}</span>;
           })}
         </div>
         {breakdown && <div className="p-break" lang="ko">{breakdown}</div>}
