@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { UNITS, itemsFor, stepsOf } from '../src/data/curriculum';
-import { isComplete } from '../src/lib/score';
+import { effectiveInput, isComplete } from '../src/lib/score';
 import { reportStorage, storageHasFailed } from '../src/lib/health';
 
 const mem: Record<string, string> = {};
@@ -76,5 +76,18 @@ describe('error paths', () => {
     expect(loadProgress()).toEqual({});
     mem['hs.progress.v1'] = '[1,2]';
     expect(loadProgress()).toEqual({});
+  });
+});
+
+describe('IME leftovers', () => {
+  it('single-jamo targets use only the last typed jamo', () => {
+    expect(effectiveInput('ㅡㅜ', 'ㅜ')).toBe('ㅜ');
+    expect(effectiveInput('ㅜㅜ', 'ㅜ')).toBe('ㅜ');
+    expect(effectiveInput('', 'ㅜ')).toBe('');
+    expect(isComplete(effectiveInput('ㅡㅜ', 'ㅜ'), 'ㅜ')).toBe(true);
+  });
+  it('longer targets are compared whole', () => {
+    expect(effectiveInput('아이', '아이')).toBe('아이');
+    expect(effectiveInput('ㅇㅏ', '아')).toBe('ㅇㅏ');
   });
 });

@@ -1,6 +1,7 @@
 import { Component, useEffect, useState, type ReactNode } from 'react';
 import { useLang } from '../lib/i18n';
 import { storageHasFailed, subscribeHealth } from '../lib/health';
+import { hasKoVoice } from '../lib/speak';
 
 /** Offline + "progress could not be saved" banners. The course keeps working in both cases. */
 export function Notices() {
@@ -8,24 +9,34 @@ export function Notices() {
   const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
   const [online, setOnline] = useState(() => navigator.onLine !== false);
   const [failed, setFailed] = useState(storageHasFailed);
+  const [noVoice, setNoVoice] = useState(false);
   useEffect(() => {
     const on = () => setOnline(true);
     const off = () => setOnline(false);
     window.addEventListener('online', on);
     window.addEventListener('offline', off);
+    const checkVoice = () => setNoVoice('speechSynthesis' in window && window.speechSynthesis.getVoices().length > 0 && !hasKoVoice());
+    checkVoice();
+    if ('speechSynthesis' in window) window.speechSynthesis.addEventListener?.('voiceschanged', checkVoice);
     const unsub = subscribeHealth(() => setFailed(storageHasFailed()));
     return () => {
       window.removeEventListener('online', on);
       window.removeEventListener('offline', off);
+      if ('speechSynthesis' in window) window.speechSynthesis.removeEventListener?.('voiceschanged', checkVoice);
       unsub();
     };
   }, []);
-  if (online && !failed) return null;
+  if (online && !failed && !noVoice) return null;
   return (
     <div className="sr-alerts" role="status">
       {!online && (
         <p className="sr-alert">
           {L('You are offline. Lessons and typing still work; class sending and translation need a connection.', '오프라인이에요. 수업과 타자 연습은 계속 쓸 수 있고, 반 전송과 번역만 연결이 필요해요.')}
+        </p>
+      )}
+      {noVoice && (
+        <p className="sr-alert">
+          {L('No Korean voice is installed on this device, so audio may sound wrong. Install a Korean voice in your system language settings (or use Chrome/Edge).', '이 기기에 한국어 음성이 없어서 발음이 어색할 수 있어요. 시스템 언어 설정에서 한국어 음성을 설치하거나 Chrome/Edge를 써 보세요.')}
         </p>
       )}
       {failed && (
