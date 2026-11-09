@@ -1,2 +1,111 @@
-# hangul-school
-한글타자
+# STARROAD Hangul School (한글 학교)
+
+A structured Hangul reading and typing course for **foreign learners** — university Korean programs, schools and language academies.
+It reuses the K-pop typing idea from `STARROAD-K-POP-Typing` (jamo-level scoring, speed and accuracy) but is a **separate,
+learning-first app**: a unit-based course instead of a song library, no login, no payments, no backend.
+
+Visual tone follows **STARROAD K-Pop Typing**: warm butter gradient, charcoal keycap buttons, amber accent, Space Mono + Pretendard.
+
+## Course structure
+
+Built for university Korean programs and language schools. **4 levels, 23 units**, data in `src/data/curriculum.ts`.
+
+| Level | Units | Content |
+| --- | --- | --- |
+| 1 Hangul Foundations | 1–10 | basic vowels → ㄱㄴㄷㄹㅁ → ㅂㅅㅈㅊ → ㅋㅌㅍㅎ → y-vowels, ㅐㅔ → tense consonants → compound vowels → batchim I → batchim II (sound rules, double finals) → review |
+| 2 First Words | 11–15 | greetings & classroom, numbers & days, family, food & places, K-pop & Korean Wave |
+| 3 Short Sentences | 16–20 | 이에요/예요, 은/는·이/가, 을/를 + 해요, 에/에서, 안 + questions |
+| 4 Long Sentences | 21–23 | self-introduction, daily routine, trip plans |
+
+Every unit follows the same steps:
+
+`Learn` (key points, new letters with names and sounds, syllable/batchim chart, word list with audio) →
+`Build blocks` (Level 1, limited to letters learned so far) → `Find the keys` → `Type syllables` → `Type words / sentences` →
+`Quiz` (reading / meaning / listening, pass 70%) → `Unit test` (no keyboard, no romanization, pass 85%).
+Passing the unit test unlocks the next unit; instructors can unlock everything under **My Class**.
+
+**Level 1 only uses letters already introduced** — `tests/curriculum.test.ts` fails if a word contains a letter from a later unit.
+
+Extra tools: `Letters` (full jamo reference), `Build` (free block builder), `Keyboard` (2-set layout), `My Sentence`
+(learner's own sentence → Korean → typing), `Syllabus` (printable unit table with goals and estimated time).
+
+### Translation
+
+`src/lib/translate.ts` calls the free MyMemory API from the browser by default (small anonymous daily quota, quality varies).
+For production set `VITE_TRANSLATE_ENDPOINT` to your own proxy (`POST {text, from}` -> `{text}`), e.g. a Firebase Function
+in front of Claude or Google Translate, so quality and quota are under your control. Learner text leaves the device only here.
+
+## For teachers
+
+Learners enter a name and class code on **My Class**. Results (speed, accuracy, stars) are stored in the browser only.
+At the end of class each student downloads a CSV and sends it to the teacher. Nothing is uploaded.
+(A shared teacher dashboard would need a backend — see the roadmap.)
+
+## Copyright
+
+All practice sentences are original. **Do not paste real song lyrics** into the lesson data; the K-pop theme comes from vocabulary and original lines.
+Fan-made: not affiliated with any artist, agency or label.
+
+## Project context (for AI-assisted work)
+
+`AGENTS.md` (loaded via `CLAUDE.md`) defines the working folders: `rules/` (standing principles), `workflow/` (REQ/RES log),
+`input/` (briefs and evidence), `_workspace/memory/status.md` (latest state). Start from `status.md` and the current REQ.
+
+## Develop
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm test         # jamo, scoring, progress and curriculum tests
+npm run build    # type-check + production build into dist/
+```
+
+Output is a static site (hash routing, relative base), deployable to Vercel (`vercel.json`, see `docs/VERCEL_DEPLOY.md`), Firebase Hosting, GitHub Pages or any static host.
+
+## Classroom (class backend)
+
+Teachers create a class (6-character code); students join with a nickname, type, and see a class leaderboard
+(this week / total XP / speed / accuracy). Teachers also see every student, a join code and who has been inactive for 7+ days.
+Students can hide themselves from the leaderboard or leave (their record in that class is deleted).
+
+- Stack: a **new Firebase project** (Auth + Firestore + Cloud Functions), separate from K-Pop Typing. Code: `functions/src/` (rules in `logic.ts`),
+  `firestore.rules`, `firebase.json`, client `src/lib/classApi.ts`, page `src/pages/ClassroomPage.tsx`.
+- Clients only read Firestore; every write is a Cloud Function (`createClass`, `joinClass`, `submitRound`, `setRankVisible`, `leaveClass`).
+  The server recomputes speed from jamo and seconds, validates ranges, rejects implausible speed (>150) and rapid resubmits, and computes XP itself.
+- Stored per member: nickname, XP, level, best speed, average accuracy, rounds, weekly XP, last active. No email on class documents.
+- Without `VITE_FIREBASE_*` the Classroom page shows a notice and a sample-data preview; the rest of the app is unchanged.
+- Setup by the owner (not done by this repo's automation): create the Firebase project, enable Email/Password and Anonymous sign-in,
+  add a `.firebaserc`, copy `.env.example` to `.env.local`, then `firebase deploy` (rules, functions, hosting).
+- Tests: `npm test` (logic, ranking), `npm run test:rules` (Firestore rules on the emulator), `npm run test:e2e` (Auth + Functions + Firestore emulators; needs Java).
+
+## CI and error handling
+
+`.github/workflows/ci.yml` runs `npm test`, `npx tsc --noEmit` and `npm run build` on every push and pull request (Node 20).
+Emulator tests (`test:rules`, `test:e2e`) need Java/Firebase tooling and are run locally, not in CI.
+
+Failure paths the learner sees (EN/KO): offline banner (lessons and typing keep working), "progress could not be saved"
+banner when localStorage is blocked or full, corrupt saved data falls back to empty, unknown routes show a 404 page, and an
+error boundary keeps a crashed page from blanking the app. `tests/flow.test.ts` walks all 23 units step by step (Learn → Build → Find keys → Type → Quiz → Unit test)
+and checks unlocking and these fallbacks. Checked headless only: real OS Korean IME and physical phones are **not verified**.
+
+## Typing levels
+
+Separate from the unit course. After each typing round the learner earns XP: correct jamo x accuracy multiplier
+(x1.5 at 95%+, x1.2 at 85%+, x1 at 60%+, nothing below 60%) plus a combo bonus (longest error-free run, capped at 50).
+10 levels (`src/lib/level.ts`), daily streak, personal best speed (only counted at 85%+ accuracy). Shown on Home and on the result screen.
+Stored on the device only; class ranking needs the Firebase backend (planned, new Firebase project).
+
+## Accessibility
+
+Skip link, labelled landmarks, `aria-current`/`aria-pressed` states, visible focus rings, reduced-motion support.
+The `<html lang>` follows the UI language; the typing input announces its target text and flags mismatches
+(`aria-invalid` plus a polite status message). Checked at 390px width with no horizontal scroll.
+Not checked with a real screen reader (NVDA, VoiceOver, TalkBack).
+
+## Roadmap
+
+- Teacher tools: delete/rename class, export, code reset; App Check; password reset
+- More UI languages (JA, ZH, VI, ES) — add keys in `src/lib/i18n.tsx`
+- Optional "lyrics mode" using licensed or user-supplied lyrics
+- Server-side translation proxy (see Translation)
+- Recorded audio (current pronunciation uses the browser's text-to-speech, which varies by device)

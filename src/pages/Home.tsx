@@ -1,0 +1,68 @@
+import { LEVELS, UNITS, stepTitle } from '../data/curriculum';
+import { isUnitComplete, loadProgress, resumeTarget } from '../lib/progress';
+import { LevelCard } from '../components/LevelCard';
+import { useLang } from '../lib/i18n';
+
+export function Home() {
+  const { t, lang } = useLang();
+  const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
+  const p = loadProgress();
+  const started = Object.keys(p).length > 0;
+  const { unit, step } = resumeTarget(p);
+
+  return (
+    <>
+      <p className="kicker">{t('heroKicker')}</p>
+      <h1>{L('Hangul from zero, step by step.', '한글, 처음부터 차근차근.')}</h1>
+      <p className="lead">
+        {L(
+          'A structured Hangul course for university Korean programs and language schools: letters, block building, words, then sentences — with typing practice at every step.',
+          '대학 한국어과·어학원을 위한 단계별 한글 코스. 자모 → 글자 조립 → 단어 → 문장 순서로, 단계마다 타자 연습을 해요.'
+        )}
+      </p>
+      <p className="row">
+        <a className="btn primary" href={`#/unit/${unit.id}/${started ? step : 'learn'}`}>
+          {started ? `${t('continue')}: ${L('Unit', '유닛')} ${unit.no} · ${stepTitle(unit, step)[lang]}` : L('Start Unit 1', '유닛 1 시작')}
+        </a>
+        <a className="btn ghost" href="#/syllabus">{L('Syllabus for instructors', '교수자용 강의 계획')}</a>
+      </p>
+
+      <LevelCard />
+
+      <section className="card cta" aria-labelledby="setup-h">
+        <h2 id="setup-h">{t('setupTitle')}</h2>
+        <p className="muted">{t('setupBody')}</p>
+      </section>
+
+      <h2>{L('Four levels', '네 단계')}</h2>
+      <ul className="hub-grid">
+        {LEVELS.map((lv) => {
+          const us = UNITS.filter((u) => u.level === lv.n);
+          const d = us.filter((u) => isUnitComplete(p, u)).length;
+          return (
+            <li key={lv.n}>
+              <a className="hub-card" href={`#/course#level-${lv.n}`}>
+                <p className="kicker">LEVEL {lv.n}</p>
+                <h2>{lv.title[lang]}</h2>
+                <p>{lv.desc[lang]}</p>
+                <span className="sr-badge">{L('Units', '유닛')} {us[0].no}–{us[us.length - 1].no} · {d}/{us.length} ✓</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+
+      <h2 style={{ marginTop: 24 }}>{L('Built for the classroom', '수업을 위해 만들었어요')}</h2>
+      <ul className="hub-grid">
+        {[
+          [L('Same rhythm every unit', '모든 유닛이 같은 흐름'), L('Learn → build → keys → type → quiz → test. Students always know what comes next.', '배우기 → 조립 → 자판 → 치기 → 퀴즈 → 테스트. 학생이 다음 할 일을 항상 알아요.')],
+          [L('Only what you have learned', '배운 글자만 나와요'), L('Hangul units use only letters introduced so far, so nobody is surprised by an unknown letter.', '한글 단계에서는 이미 배운 글자로만 단어를 만들어서 모르는 글자가 나오지 않아요.')],
+          [L('No Korean keyboard needed', '한글 키보드가 없어도 OK'), L('The on-screen keyboard lights up the next key, including Shift.', '화면 키보드가 다음에 누를 키(Shift 포함)를 알려줘요.')],
+          [L('Results for instructors', '교수자용 결과'), L('Class code, CSV export and a printable syllabus. No accounts, nothing uploaded.', '반 코드, CSV 내보내기, 인쇄용 강의 계획. 가입 없이, 서버 업로드 없이.')],
+        ].map(([a, b]) => (
+          <li key={a}><div className="hub-card"><h2>{a}</h2><p>{b}</p></div></li>
+        ))}
+      </ul>
+    </>
+  );
+}
