@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PracticeSet } from '../data/curriculum';
 import { decompose, disassemble } from '../lib/jamo';
 import { romanize } from '../lib/romanize';
-import { accuracy, isComplete, matchProgress, speed, stars } from '../lib/score';
+import { accuracy, effectiveInput, isComplete, matchProgress, speed, stars } from '../lib/score';
 import { saveResult, type Result } from '../lib/storage';
 import { useLang } from '../lib/i18n';
 import { Keyboard } from './Keyboard';
@@ -50,7 +50,8 @@ export function Practice({ lesson, showRoman, showKeyboard = true, onDone }: Pro
 
   const elapsed = start ? Math.max(0, (now || Date.now()) - start) : 0;
 
-  function handleChange(next: string) {
+  function handleChange(raw: string) {
+    const next = effectiveInput(raw, item.text);
     if (start === null) {
       setStart(Date.now());
       setNow(Date.now());
@@ -71,6 +72,7 @@ export function Practice({ lesson, showRoman, showKeyboard = true, onDone }: Pro
       typedJamo.current += disassemble(item.text).length;
       wasError.current = false;
       lastMatched.current = 0;
+      inputRef.current?.blur(); // end the IME composition so it cannot leak into the next item
       if (idx + 1 >= lesson.items.length) {
         const ms = Date.now() - (start ?? Date.now());
         const correct = typedJamo.current;

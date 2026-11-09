@@ -33,3 +33,17 @@ export function accuracy(correct: number, total: number) {
 export function stars(acc: number) {
   return acc >= 95 ? 3 : acc >= 85 ? 2 : acc >= 60 ? 1 : 0;
 }
+
+/**
+ * What the learner has typed for the current item. For a single-jamo target, only the last typed jamo counts:
+ * Korean IMEs can leave a previous (or mistyped) jamo in the field, and letting it pile up kept the step
+ * from ever advancing. Longer targets are compared whole.
+ */
+export function effectiveInput(input: string, target: string) {
+  const t = target.trim();
+  if (Array.from(t).length === 1 && /^[\u3131-\u318E]$/.test(t)) {
+    const chars = Array.from(input.trim());
+    return chars.length ? chars[chars.length - 1] : '';
+  }
+  return input;
+}
