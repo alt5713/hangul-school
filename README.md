@@ -60,7 +60,7 @@ npm test         # jamo, scoring, progress and curriculum tests
 npm run build    # type-check + production build into dist/
 ```
 
-Output is a static site (hash routing, relative base), deployable to Firebase Hosting, GitHub Pages or any static host.
+Output is a static site (hash routing, relative base), deployable to Vercel (`vercel.json`, see `docs/VERCEL_DEPLOY.md`), Firebase Hosting, GitHub Pages or any static host.
 
 ## Classroom (class backend)
 
