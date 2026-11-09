@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { UNITS, itemsFor, stepsOf } from '../src/data/curriculum';
-import { effectiveInput, isComplete } from '../src/lib/score';
+import { currentJamo, isComplete, jamoComplete, tailText } from '../src/lib/score';
 import { reportStorage, storageHasFailed } from '../src/lib/health';
 
 const mem: Record<string, string> = {};
@@ -79,15 +79,24 @@ describe('error paths', () => {
   });
 });
 
-describe('IME leftovers', () => {
-  it('single-jamo targets use only the last typed jamo', () => {
-    expect(effectiveInput('ㅡㅜ', 'ㅜ')).toBe('ㅜ');
-    expect(effectiveInput('ㅜㅜ', 'ㅜ')).toBe('ㅜ');
-    expect(effectiveInput('', 'ㅜ')).toBe('');
-    expect(isComplete(effectiveInput('ㅡㅜ', 'ㅜ'), 'ㅜ')).toBe(true);
+describe('IME leftovers (running log)', () => {
+  it('single-jamo: a stale previous jamo does not block the step', () => {
+    expect(jamoComplete(currentJamo('ㅓㅗ', 1, 'ㅗ'), 'ㅗ')).toBe(true);
+    expect(jamoComplete(currentJamo('ㅡㅜ', 0, 'ㅜ'), 'ㅜ')).toBe(true);
+    expect(jamoComplete(currentJamo('ㅡ', 0, 'ㅜ'), 'ㅜ')).toBe(false);
   });
-  it('longer targets are compared whole', () => {
-    expect(effectiveInput('아이', '아이')).toBe('아이');
-    expect(effectiveInput('ㅇㅏ', '아')).toBe('ㅇㅏ');
+  it('syllables typed one after another accumulate in the field but each item is judged alone', () => {
+    // field shows 가나다라 and the first item (가, 2 jamo) is already consumed
+    expect(jamoComplete(currentJamo('가나', 2, '나'), '나')).toBe(true);
+    // mid-composition: 가 + ㄴ is shown as 간 -> remaining jamo is ㄴ, a correct prefix of 나
+    const eff = currentJamo('간', 2, '나');
+    expect(eff).toEqual(['ㄴ']);
+    expect(jamoComplete(eff, '나')).toBe(false);
+    expect(tailText('간', 2)).toBe('ㄴ');
+    expect(tailText('가나다', 2)).toBe('나다');
+  });
+  it('words with spaces and trailing space', () => {
+    expect(jamoComplete(currentJamo('안녕 ', 0, '안녕'), '안녕')).toBe(true);
+    expect(jamoComplete(currentJamo('안녕하세요', 0, '안녕 하세요'), '안녕 하세요')).toBe(false);
   });
 });

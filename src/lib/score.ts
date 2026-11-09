@@ -34,16 +34,48 @@ export function stars(acc: number) {
   return acc >= 95 ? 3 : acc >= 85 ? 2 : acc >= 60 ? 1 : 0;
 }
 
+/** Same as matchProgress but on jamo arrays (used with the running IME log). */
+export function matchJamo(typed: string[], target: string[]) {
+  let matched = 0;
+  while (matched < typed.length && matched < target.length && typed[matched] === target[matched]) matched++;
+  return { matched, typed: typed.length, total: target.length, isError: matched < typed.length, nextJamo: target[matched] ?? null };
+}
+
+const trimEndJamo = (a: string[]) => {
+  const b = [...a];
+  while (b.length && b[b.length - 1] === ' ') b.pop();
+  return b;
+};
+
 /**
- * What the learner has typed for the current item. For a single-jamo target, only the last typed jamo counts:
- * Korean IMEs can leave a previous (or mistyped) jamo in the field, and letting it pile up kept the step
- * from ever advancing. Longer targets are compared whole.
+ * The input field is never cleared between items (clearing/remounting while a Korean IME is composing makes the
+ * old syllable come back and pile up). Instead we remember how many jamo were already credited (`consumed`) and judge
+ * only what was typed after that. Returns the jamo for the current item.
+ * For a single-jamo target only the last typed jamo counts, so one wrong key cannot block the step.
  */
-export function effectiveInput(input: string, target: string) {
-  const t = target.trim();
-  if (Array.from(t).length === 1 && /^[\u3131-\u318E]$/.test(t)) {
-    const chars = Array.from(input.trim());
-    return chars.length ? chars[chars.length - 1] : '';
+export function currentJamo(raw: string, consumed: number, target: string): string[] {
+  const all = disassemble(raw);
+  let eff = all.slice(Math.min(consumed, all.length));
+  const t = disassemble(target.trim());
+  if (t.length === 1 && eff.length > 1) eff = eff.slice(-1);
+  return eff;
+}
+
+export const jamoComplete = (eff: string[], target: string) => {
+  const a = trimEndJamo(eff);
+  const b = trimEndJamo(disassemble(target));
+  return a.length === b.length && a.every((x, i) => x === b[i]);
+};
+
+/** Text typed after the first `consumed` jamo (a half-consumed syllable is shown as its remaining jamo). */
+export function tailText(raw: string, consumed: number): string {
+  let count = 0;
+  let out = '';
+  for (const ch of raw) {
+    const n = disassemble(ch).length;
+    if (count >= consumed) out += ch;
+    else if (count + n > consumed) out += disassemble(ch).slice(consumed - count).join('');
+    count += n;
   }
-  return input;
+  return out;
 }

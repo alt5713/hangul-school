@@ -78,6 +78,14 @@ Students can hide themselves from the leaderboard or leave (their record in that
   add a `.firebaserc`, copy `.env.example` to `.env.local`, then `firebase deploy` (rules, functions, hosting).
 - Tests: `npm test` (logic, ranking), `npm run test:rules` (Firestore rules on the emulator), `npm run test:e2e` (Auth + Functions + Firestore emulators; needs Java).
 
+## Audio (pronunciation)
+
+Browser text-to-speech depends on the voices installed on each device, so it can sound foreign. For native-quality audio, generate
+files once and ship them with the site: `GOOGLE_TTS_API_KEY=... npx vite-node scripts/gen-audio.ts` writes `public/audio/*.mp3` and
+`manifest.json` for all 391 fixed texts (letter names, syllables, words, sentences). The app plays those files and falls back to the
+browser voice for anything not in the manifest (e.g. free-form Build syllables). The key stays in your shell; never commit it.
+Human recordings can replace any file (keep the name from `manifest.json`). Check the TTS provider's pricing and terms first.
+
 ## CI and error handling
 
 `.github/workflows/ci.yml` runs `npm test`, `npx tsc --noEmit` and `npm run build` on every push and pull request (Node 20).
