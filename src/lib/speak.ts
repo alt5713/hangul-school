@@ -1,3 +1,5 @@
+import { fileFor, type AudioManifest } from './audioTexts';
+
 /**
  * Browser text-to-speech (optional; silently does nothing if unavailable).
  * Quality depends on the voices installed on the learner's device, so we pick a Korean voice explicitly
@@ -21,7 +23,43 @@ export function pickKoVoice(voices: SpeechSynthesisVoice[] = koVoices()): Speech
 
 export const hasKoVoice = () => koVoices().length > 0;
 
-export function speak(text: string) {
+let manifest: AudioManifest | null = null;
+let manifestLoad: Promise<void> | null = null;
+let current: HTMLAudioElement | null = null;
+
+/** Optional pre-recorded/generated audio (public/audio/manifest.json). Missing manifest = browser voice only. */
+function loadManifest() {
+  manifestLoad ??= fetch('audio/manifest.json')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((m) => {
+      if (m && m.version === 1 && m.files) manifest = m as AudioManifest;
+    })
+    .catch(() => undefined);
+  return manifestLoad;
+}
+
+export async function speak(text: string) {
+  try {
+    await loadManifest();
+    const file = fileFor(manifest, text);
+    if (file) {
+      current?.pause();
+      const a = new Audio(`audio/${file}`);
+      current = a;
+      try {
+        await a.play();
+        return;
+      } catch {
+        /* fall back to the browser voice */
+      }
+    }
+  } catch {
+    /* ignore */
+  }
+  speakBrowser(text);
+}
+
+function speakBrowser(text: string) {
   try {
     if (!('speechSynthesis' in window)) return;
     const synth = window.speechSynthesis;
