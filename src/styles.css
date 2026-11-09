@@ -227,3 +227,12 @@ table.syllabus td.wrap { white-space: normal; min-width: 220px; }
 /* notices (offline / save failure) */
 .sr-alerts { display: grid; gap: 8px; margin-bottom: 12px; }
 .sr-alert { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); font-size: 0.95rem; }
+
+/* typing field: the real input holds the full IME log; the echo shows only the current item */
+.p-field { position: relative; margin-top: 14px; }
+.p-field .p-input { margin-top: 0; color: transparent; -webkit-text-fill-color: transparent; caret-color: transparent; }
+.p-echo { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 24px; pointer-events: none; padding: 0 16px; color: var(--text); white-space: pre; overflow: hidden; }
+.p-ph { color: var(--muted); opacity: 0.6; font-size: 18px; }
+.p-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; background: var(--text); animation: p-blink 1s steps(1) infinite; }
+@keyframes p-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .p-caret { animation: none; } }

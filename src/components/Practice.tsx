@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PracticeSet } from '../data/curriculum';
 import { decompose, disassemble } from '../lib/jamo';
 import { romanize } from '../lib/romanize';
-import { accuracy, effectiveInput, isComplete, matchProgress, speed, stars } from '../lib/score';
+import { accuracy, currentJamo, jamoComplete, matchJamo, speed, stars, tailText } from '../lib/score';
 import { saveResult, type Result } from '../lib/storage';
 import { useLang } from '../lib/i18n';
 import { Keyboard } from './Keyboard';
@@ -18,7 +18,8 @@ interface Props {
 export function Practice({ lesson, showRoman, showKeyboard = true, onDone }: Props) {
   const { t, lang } = useLang();
   const [idx, setIdx] = useState(0);
-  const [value, setValue] = useState('');
+  const [raw, setRaw] = useState('');
+  const consumed = useRef(0);
   const [start, setStart] = useState<number | null>(null);
   const [now, setNow] = useState(0);
   const typedJamo = useRef(0);
@@ -31,7 +32,9 @@ export function Practice({ lesson, showRoman, showKeyboard = true, onDone }: Pro
   const inputRef = useRef<HTMLInputElement>(null);
 
   const item = lesson.items[idx];
-  const progress = useMemo(() => matchProgress(value, item.text), [value, item.text]);
+  const effJamo = useMemo(() => currentJamo(raw, consumed.current, item.text), [raw, item.text, idx]);
+  const progress = useMemo(() => matchJamo(effJamo, disassemble(item.text)), [effJamo, item.text]);
+  const value = tailText(raw, consumed.current);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -50,13 +53,16 @@ export function Practice({ lesson, showRoman, showKeyboard = true, onDone }: Pro
 
   const elapsed = start ? Math.max(0, (now || Date.now()) - start) : 0;
 
-  function handleChange(raw: string) {
-    const next = effectiveInput(raw, item.text);
+  function handleChange(nextRaw: string) {
     if (start === null) {
       setStart(Date.now());
       setNow(Date.now());
     }
-    const p = matchProgress(next, item.text);
+    const total = disassemble(nextRaw).length;
+    if (total < consumed.current) consumed.current = total; // backspaced into earlier text
+    const eff = currentJamo(nextRaw, consumed.current, item.text);
+    const target = disassemble(item.text);
+    const p = matchJamo(eff, target);
     if (p.isError) combo.current = 0;
     else if (p.matched > lastMatched.current) {
       combo.current += p.matched - lastMatched.current;
@@ -66,13 +72,13 @@ export function Practice({ lesson, showRoman, showKeyboard = true, onDone }: Pro
     setComboShown(combo.current);
     if (p.isError && !wasError.current) errors.current += 1;
     wasError.current = p.isError;
-    setValue(next);
+    setRaw(nextRaw);
 
-    if (isComplete(next, item.text)) {
-      typedJamo.current += disassemble(item.text).length;
+    if (jamoComplete(eff, item.text)) {
+      typedJamo.current += target.length;
       wasError.current = false;
       lastMatched.current = 0;
-      inputRef.current?.blur(); // end the IME composition so it cannot leak into the next item
+      consumed.current = total; // everything typed so far is credited; the next item starts after it
       if (idx + 1 >= lesson.items.length) {
         const ms = Date.now() - (start ?? Date.now());
         const correct = typedJamo.current;
@@ -91,7 +97,6 @@ export function Practice({ lesson, showRoman, showKeyboard = true, onDone }: Pro
         onDone(r);
       } else {
         setIdx(idx + 1);
-        setValue('');
       }
     }
   }
@@ -129,14 +134,16 @@ export function Practice({ lesson, showRoman, showKeyboard = true, onDone }: Pro
         {item.en && <div className="p-en">{item.en}</div>}
       </div>
 
+      <div className="p-field">
+        <div className="p-echo" aria-hidden="true" lang="ko">{value || <span className="p-ph">{t('typeHere')}</span>}<span className="p-caret" /></div>
       <input
-        key={idx}
         ref={inputRef}
         className="p-input"
         lang="ko"
-        value={value}
+        value={raw}
         onChange={(e) => handleChange(e.target.value)}
-        placeholder={t('typeHere')}
+        placeholder=""
+        data-testid="p-input"
         autoComplete="off"
         autoCorrect="off"
         autoCapitalize="off"
@@ -145,6 +152,7 @@ export function Practice({ lesson, showRoman, showKeyboard = true, onDone }: Pro
         aria-invalid={progress.isError}
         aria-describedby="ime-tip"
       />
+      </div>
       <p id="ime-tip" className="muted small">{t('imeTip')}</p>
       <p className="sr-only" role="status" lang="ko">{progress.isError ? t('typoHint') : ''}</p>
 
