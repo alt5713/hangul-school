@@ -52,6 +52,21 @@ export function Home() {
         })}
       </ul>
 
+      <section className="card cta" aria-labelledby="kpop-h">
+        <h2 id="kpop-h">🎤 {L('Ready for K-pop? Type along with lyrics', 'K-pop 가사로 타자 연습 해 볼까요?')}</h2>
+        <p className="muted">
+          {L(
+            'After the basics, practice on real K-pop songs at STARROAD K-Pop Typing. It is a separate fan-made site, so you will leave this course.',
+            '기본을 익힌 뒤에는 STARROAD K-Pop Typing에서 K-pop 노래로 타자 연습을 해 보세요. 따로 운영하는 팬메이드 사이트라서 이 코스를 벗어나요.'
+          )}
+        </p>
+        <p className="row">
+          <a className="btn primary" href="https://kpop.kstarroad.com/" target="_blank" rel="noopener noreferrer">
+            {L('Open K-Pop Typing', 'K-Pop Typing 열기')} ↗
+          </a>
+        </p>
+      </section>
+
       <h2 style={{ marginTop: 24 }}>{L('Built for the classroom', '수업을 위해 만들었어요')}</h2>
       <ul className="hub-grid">
         {[

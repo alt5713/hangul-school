@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { PracticeSet } from '../data/curriculum';
+import type { ReactNode } from 'react';
+import type { Item, PracticeSet } from '../data/curriculum';
 import { decompose, disassemble } from '../lib/jamo';
 import { romanize } from '../lib/romanize';
 import { accuracy, currentJamo, jamoComplete, matchJamo, speed, stars, tailText } from '../lib/score';
 import { saveResult, type Result } from '../lib/storage';
 import { useLang } from '../lib/i18n';
 import { Keyboard } from './Keyboard';
+import { KeystrokeFX, type KeystrokeFXHandle } from './KeystrokeFX';
 
 interface Props {
   lesson: PracticeSet;
@@ -13,9 +15,13 @@ interface Props {
   /** Hide the on-screen keyboard (unit tests). */
   showKeyboard?: boolean;
   onDone: (r: Result) => void;
+  /** Dictation: hide the target letters until they are typed correctly. */
+  blind?: boolean;
+  /** Extra controls under the target card (e.g. play the recorded line). */
+  extra?: (item: Item, index: number) => ReactNode;
 }
 
-export function Practice({ lesson, showRoman, showKeyboard = true, onDone }: Props) {
+export function Practice({ lesson, showRoman, showKeyboard = true, onDone, blind = false, extra }: Props) {
   const { t, lang } = useLang();
   const [idx, setIdx] = useState(0);
   const [raw, setRaw] = useState('');
@@ -30,6 +36,8 @@ export function Practice({ lesson, showRoman, showKeyboard = true, onDone }: Pro
   const lastMatched = useRef(0);
   const [comboShown, setComboShown] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const fxRef = useRef<KeystrokeFXHandle>(null);
+  const targetRef = useRef<HTMLDivElement>(null);
 
   const item = lesson.items[idx];
   const effJamo = useMemo(() => currentJamo(raw, consumed.current, item.text), [raw, item.text, idx]);
@@ -67,6 +75,13 @@ export function Practice({ lesson, showRoman, showKeyboard = true, onDone }: Pro
     else if (p.matched > lastMatched.current) {
       combo.current += p.matched - lastMatched.current;
       maxCombo.current = Math.max(maxCombo.current, combo.current);
+    }
+    if (!p.isError && p.matched > lastMatched.current) {
+      // pop at the letter that was just typed; bigger as the combo grows
+      const spans = targetRef.current?.querySelectorAll('.ch');
+      const n = Math.min(Math.max(Array.from(tailText(nextRaw, consumed.current)).length, 1), spans?.length ?? 1);
+      const box = (spans?.[n - 1] ?? targetRef.current)?.getBoundingClientRect();
+      if (box) fxRef.current?.burst(box.left + box.width / 2, box.top + box.height / 2, 1 + Math.min(combo.current, 30) / 20);
     }
     lastMatched.current = p.isError ? lastMatched.current : p.matched;
     setComboShown(combo.current);
@@ -110,6 +125,7 @@ export function Practice({ lesson, showRoman, showKeyboard = true, onDone }: Pro
 
   return (
     <div className="practice">
+      <KeystrokeFX ref={fxRef} />
       <div className="p-stats" aria-live="off">
         <span>{t('itemOf')} <b>{idx + 1}</b>/{lesson.items.length}</span>
         <span>{t('speed')} <b>{liveSpeed}</b></span>
@@ -122,16 +138,18 @@ export function Practice({ lesson, showRoman, showKeyboard = true, onDone }: Pro
       </div>
 
       <div className={`p-card ${progress.isError ? 'is-error' : ''}`}>
-        <div className="p-target" lang="ko">
+        <div className="p-target" lang="ko" ref={targetRef}>
           {chars.map((c, i) => {
             const typed = typedChars[i];
             const cls = typed === undefined ? '' : typed === c ? 'ok' : i === typedChars.length - 1 ? 'cur' : 'bad';
-            return <span key={i} className={`ch ${cls}`}>{c}</span>;
+            const shown = blind && cls !== 'ok' && c !== ' ' ? '○' : c;
+            return <span key={i} className={`ch ${cls}`}>{shown}</span>;
           })}
         </div>
-        {breakdown && <div className="p-break" lang="ko">{breakdown}</div>}
-        {showRoman && <div className="p-roman">{item.roman ?? romanize(item.text)}</div>}
+        {breakdown && !blind && <div className="p-break" lang="ko">{breakdown}</div>}
+        {showRoman && !blind && <div className="p-roman">{item.roman ?? romanize(item.text)}</div>}
         {item.en && <div className="p-en">{item.en}</div>}
+        {extra?.(item, idx)}
       </div>
 
       <div className="p-field">

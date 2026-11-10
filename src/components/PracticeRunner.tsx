@@ -6,6 +6,7 @@ import { awardResult, type Award } from '../lib/award';
 import { reportRound } from '../lib/classApi';
 import { LEVEL_TITLES } from '../lib/level';
 import { Practice } from './Practice';
+import { FinaleFX } from './KeystrokeFX';
 
 interface Props {
   set: PracticeSet;
@@ -29,6 +30,7 @@ export function PracticeRunner({ set, showRoman, showKeyboard, passAcc, onResult
   if (result)
     return (
       <section className="card result" aria-live="polite">
+        {passed && <FinaleFX />}
         <h2>{passed ? t('done') : L('Almost there', '조금만 더!')}</h2>
         <p className="stars" aria-label={`${result.stars} / 3`}>{'★'.repeat(result.stars)}{'☆'.repeat(3 - result.stars)}</p>
         <p>{t('speed')}: <b>{result.speed}</b> · {t('accuracy')}: <b>{result.accuracy}%</b> · {t('time')}: <b>{result.seconds}s</b> · {t('combo')}: <b>{result.maxCombo ?? 0}</b></p>
