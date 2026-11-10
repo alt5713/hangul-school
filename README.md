@@ -26,6 +26,26 @@ Passing the unit test unlocks the next unit; instructors can unlock everything u
 
 **Level 1 only uses letters already introduced** — `tests/curriculum.test.ts` fails if a word contains a letter from a later unit.
 
+### TOPIK Writing (practice mode)
+
+`#/topik`: timed, exam-like **Korean writing practice** for learners preparing for TOPIK II IBT writing, where answers are typed on a keyboard.
+Three question types, 3 original items each (`src/data/topikWriting.ts`; no past exam text, chart numbers are labelled example data):
+fill the two blanks (Q51-52 style), describe a chart or table in 200-300 characters (Q53), and a 600-700 character essay (Q54).
+It starts with a keyboard check (type 한국어능력시험: blue = match, red = wrong key), then a countdown (50 min default, 10/20 for practice),
+live character counts with and without spaces coloured against the target range, spell-check/autocomplete/autocorrect off, and auto-submit at time-up.
+The result shows characters, time, keystrokes per minute (jamo) and whether the length target was met, plus a model answer. **There is no scoring and no score prediction.**
+Results are stored in the browser and added to the My Class CSV as `mode=topik_writing` rows (`item_id, chars, seconds, cpm, met_target`).
+Recommended after Level 4, never locked. Practice mode inspired by the TOPIK IBT format; not affiliated with NIIED.
+
+### Games (Key Sprint, Hangul Rain)
+
+`#/games`: short rounds that use only letters and words learned up to the chosen (unlocked) unit (`src/data/gamePools.ts`).
+**Key Sprint** (60 s): a letter appears, press its key (physical keys, no IME needed); weak letters come back more often.
+**Hangul Rain** (15 words): words fall, type them before they land. Typing uses the same running jamo log as the course
+(the field is never cleared while the IME composes), Enter discards a wrong attempt. Missed words lose a water drop, typos do not.
+Game XP (accuracy squared, nothing below 60%) is added to the one **typing level** below. Games also keep a daily game goal
+(40/80/120 XP, weekends never break the goal streak), badges and a weak-letter heat map on the keyboard, stored under `hs.arcade.v1`.
+
 Extra tools: `Letters` (full jamo reference), `Build` (free block builder), `Keyboard` (2-set layout), `My Sentence`
 (learner's own sentence → Korean → typing), `Syllabus` (printable unit table with goals and estimated time).
 
@@ -116,7 +136,8 @@ and checks unlocking and these fallbacks. Checked headless only: real OS Korean 
 
 Separate from the unit course. After each typing round the learner earns XP: correct jamo x accuracy multiplier
 (x1.5 at 95%+, x1.2 at 85%+, x1 at 60%+, nothing below 60%) plus a combo bonus (longest error-free run, capped at 50).
-10 levels (`src/lib/level.ts`), daily streak, personal best speed (only counted at 85%+ accuracy). Shown on Home and on the result screen.
+10 levels (`src/lib/level.ts`), daily streak, personal best speed (only counted at 85%+ accuracy). Shown on Home, the Games page and on the result screen.
+Key Sprint and Hangul Rain add their XP to the same level; passing course steps does not give XP by itself.
 Stored on the device only; class ranking needs the Firebase backend (planned, new Firebase project).
 
 ## Accessibility

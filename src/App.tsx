@@ -13,7 +13,9 @@ import { BuildPage } from './pages/BuildPage';
 import { ClassroomPage } from './pages/ClassroomPage';
 import { MinePage } from './pages/MinePage';
 import { ListenPage } from './pages/ListenPage';
+import { TopikPage } from './pages/TopikPage';
 import { ErrorBoundary, NotFound, Notices } from './components/Notices';
+import { GamePlayPage, GamesPage } from './pages/GamesPage';
 import { useLang } from './lib/i18n';
 
 function currentRoute() {
@@ -53,6 +55,9 @@ export default function App() {
   else if (section === 'build') page = <BuildPage />;
   else if (section === 'mine') page = <MinePage />;
   else if (section === 'listen') page = <ListenPage />;
+  else if (section === 'games' && arg && arg2) page = <GamePlayPage key={route} mode={arg} unitId={arg2} />;
+  else if (section === 'games') page = <GamesPage />;
+  else if (section === 'topik') page = <TopikPage />;
   else if (!section) page = <Home />;
   else page = <NotFound />;
 

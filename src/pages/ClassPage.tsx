@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { getUnit, stepTitle, type StepId } from '../data/curriculum';
 import { clearProgress, loadSettings, saveSettings } from '../lib/progress';
 import { useLang } from '../lib/i18n';
-import { clearResults, loadProfile, loadResults, resultsToCsv, saveProfile } from '../lib/storage';
+import { clearResults, clearTopik, loadProfile, loadResults, loadTopik, resultsToCsv, saveProfile } from '../lib/storage';
+import { topikCsvRow } from '../lib/topik';
 
 export function ClassPage() {
   const { t, lang } = useLang();
   const [profile, setProfile] = useState(loadProfile);
   const [results, setResults] = useState(loadResults);
+  const [topik, setTopik] = useState(loadTopik);
   const [saved, setSaved] = useState(false);
   const [settings, setSettings] = useState(loadSettings);
   const label = (id: string) => {
@@ -17,7 +19,7 @@ export function ClassPage() {
   };
 
   function exportCsv() {
-    const blob = new Blob(['﻿' + resultsToCsv(profile, results)], { type: 'text/csv;charset=utf-8' });
+    const blob = new Blob(['﻿' + resultsToCsv(profile, results, topik.map((r) => topikCsvRow(profile, r)))], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `hangul-results-${profile.classCode || 'class'}-${profile.name || 'student'}.csv`.replace(/[^\w.\-가-힣]/g, '_');
@@ -51,7 +53,7 @@ export function ClassPage() {
       </form>
 
       <h2>{t('myResults')}</h2>
-      {results.length === 0 ? (
+      {results.length === 0 && topik.length === 0 ? (
         <p className="muted">{t('noResults')}</p>
       ) : (
         <>
@@ -70,6 +72,15 @@ export function ClassPage() {
                     <td>{r.stars}</td>
                   </tr>
                 ))}
+                {topik.slice().reverse().slice(0, 10).map((r) => (
+                  <tr key={r.id}>
+                    <td>{new Date(r.date).toLocaleDateString()}</td>
+                    <td>TOPIK Writing · {r.itemId}</td>
+                    <td>{r.cpm}</td>
+                    <td>{r.chars} {lang === 'ko' ? '자' : 'chars'}</td>
+                    <td>{r.metTarget ? '✓' : '–'}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
@@ -80,8 +91,10 @@ export function ClassPage() {
               onClick={() => {
                 if (confirm(t('confirmClear'))) {
                   clearResults();
+                  clearTopik();
                   clearProgress();
                   setResults([]);
+                  setTopik([]);
                 }
               }}
             >
