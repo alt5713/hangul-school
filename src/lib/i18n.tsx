@@ -71,6 +71,7 @@ const DICT = {
   stageWord: { en: 'Step', ko: '단계' },
   skip: { en: 'Skip to content', ko: '본문으로 건너뛰기' },
   navCourse: { en: 'Course', ko: '코스' },
+  navGames: { en: 'Games', ko: '게임' },
   navSyllabus: { en: 'Syllabus', ko: '강의 계획' },
   navLetters: { en: 'Letters', ko: '자모' },
   navBuild: { en: 'Build', ko: '조립' },

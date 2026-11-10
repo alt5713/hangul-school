@@ -1,4 +1,5 @@
 import { LEVELS, UNITS, stepTitle } from '../data/curriculum';
+import { GameStatus } from '../components/GameStatus';
 import { isUnitComplete, loadProgress, resumeTarget } from '../lib/progress';
 import { LevelCard } from '../components/LevelCard';
 import { useLang } from '../lib/i18n';
@@ -28,6 +29,8 @@ export function Home() {
       </p>
 
       <LevelCard />
+      <GameStatus />
+      <p><a className="btn ghost" href="#/games">🎮 {L('Play Key Sprint & Hangul Rain', '키 사냥 · 한글 비 하러 가기')}</a></p>
 
       <section className="card cta" aria-labelledby="setup-h">
         <h2 id="setup-h">{t('setupTitle')}</h2>
