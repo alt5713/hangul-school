@@ -26,6 +26,17 @@ Passing the unit test unlocks the next unit; instructors can unlock everything u
 
 **Level 1 only uses letters already introduced** — `tests/curriculum.test.ts` fails if a word contains a letter from a later unit.
 
+### TOPIK Writing (practice mode)
+
+`#/topik`: timed, exam-like **Korean writing practice** for learners preparing for TOPIK II IBT writing, where answers are typed on a keyboard.
+Three question types, 3 original items each (`src/data/topikWriting.ts`; no past exam text, chart numbers are labelled example data):
+fill the two blanks (Q51-52 style), describe a chart or table in 200-300 characters (Q53), and a 600-700 character essay (Q54).
+It starts with a keyboard check (type 한국어능력시험: blue = match, red = wrong key), then a countdown (50 min default, 10/20 for practice),
+live character counts with and without spaces coloured against the target range, spell-check/autocomplete/autocorrect off, and auto-submit at time-up.
+The result shows characters, time, keystrokes per minute (jamo) and whether the length target was met, plus a model answer. **There is no scoring and no score prediction.**
+Results are stored in the browser and added to the My Class CSV as `mode=topik_writing` rows (`item_id, chars, seconds, cpm, met_target`).
+Recommended after Level 4, never locked. Practice mode inspired by the TOPIK IBT format; not affiliated with NIIED.
+
 Extra tools: `Letters` (full jamo reference), `Build` (free block builder), `Keyboard` (2-set layout), `My Sentence`
 (learner's own sentence → Korean → typing), `Syllabus` (printable unit table with goals and estimated time).
 

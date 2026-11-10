@@ -236,3 +236,13 @@ table.syllabus td.wrap { white-space: normal; min-width: 220px; }
 .p-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; background: var(--text); animation: p-blink 1s steps(1) infinite; }
 @keyframes p-blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .p-caret { animation: none; } }
+
+/* TOPIK Writing */
+.topik-bar { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 12px; margin: 0 -4px 8px; background: #fffdf2; border: 1px solid var(--line); border-radius: 12px; white-space: nowrap; }
+.topik-bar .btn { white-space: nowrap; }
+.topik-field { display: block; margin: 12px 0; }
+.topik-field textarea { width: 100%; margin-top: 6px; padding: 12px 14px; font: inherit; font-size: 18px; line-height: 1.7; background: var(--panel); color: var(--text); border: 2px solid var(--line); border-radius: 12px; resize: vertical; }
+.topik-field textarea:focus { border-color: var(--accent); outline: none; }
+.passage { line-height: 2; font-size: 18px; }
+.passage .blank { border-bottom: 2px solid var(--accent); padding: 0 6px; }
+.cnt-under { color: var(--accent2); }
