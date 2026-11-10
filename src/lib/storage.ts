@@ -72,12 +72,15 @@ function csvCell(v: string | number) {
   return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
-export function resultsToCsv(profile: Profile, results: Result[]) {
-  const head = ['name', 'class_code', 'lesson', 'date', 'speed', 'accuracy', 'stars', 'seconds'];
+export const CSV_HEAD = ['name', 'class_code', 'lesson', 'date', 'speed', 'accuracy', 'stars', 'seconds', 'mode', 'item_id', 'chars', 'cpm', 'met_target'];
+
+export function resultsToCsv(profile: Profile, results: Result[], extraRows: string[] = []) {
   const rows = results.map((r) =>
-    [profile.name, profile.classCode, r.lessonId, r.date, r.speed, r.accuracy, r.stars, r.seconds].map(csvCell).join(',')
+    [profile.name, profile.classCode, r.lessonId, r.date, r.speed, r.accuracy, r.stars, r.seconds, 'lesson', '', '', '', '']
+      .map(csvCell)
+      .join(',')
   );
-  return [head.join(','), ...rows].join('\n');
+  return [CSV_HEAD.join(','), ...rows, ...extraRows].join('\n');
 }
 
 export interface SavedSet {
@@ -100,3 +103,9 @@ export interface Game {
 const K_GAME = 'hs.game.v1';
 export const loadGame = () => read<Game>(K_GAME, { xp: 0, bestSpeed: 0, streak: { last: '', count: 0 } });
 export const saveGame = (g: Game) => write(K_GAME, g);
+
+/** TOPIK Writing practice results (device-local, newest last, max 200). */
+const K_TOPIK = 'hs.topik.v1';
+export const loadTopik = () => read<import('./topik').TopikResult[]>(K_TOPIK, []);
+export const saveTopik = (r: import('./topik').TopikResult) => write(K_TOPIK, [...loadTopik(), r].slice(-200));
+export const clearTopik = () => write(K_TOPIK, []);
