@@ -12,6 +12,7 @@ import { LettersPage } from './pages/LettersPage';
 import { BuildPage } from './pages/BuildPage';
 import { ClassroomPage } from './pages/ClassroomPage';
 import { MinePage } from './pages/MinePage';
+import { ListenPage } from './pages/ListenPage';
 import { ErrorBoundary, NotFound, Notices } from './components/Notices';
 import { useLang } from './lib/i18n';
 
@@ -51,6 +52,7 @@ export default function App() {
   else if (section === 'letters') page = <LettersPage />;
   else if (section === 'build') page = <BuildPage />;
   else if (section === 'mine') page = <MinePage />;
+  else if (section === 'listen') page = <ListenPage />;
   else if (!section) page = <Home />;
   else page = <NotFound />;
 

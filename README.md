@@ -78,6 +78,22 @@ Students can hide themselves from the leaderboard or leave (their record in that
   add a `.firebaserc`, copy `.env.example` to `.env.local`, then `firebase deploy` (rules, functions, hosting).
 - Tests: `npm test` (logic, ranking), `npm run test:rules` (Firestore rules on the emulator), `npm run test:e2e` (Auth + Functions + Firestore emulators; needs Java).
 
+## Listen & Learn (voice to text)
+
+`#/listen`: record Korean (or upload audio, max 60 s / 25 MB) -> Whisper turns it into Korean lines -> each line shows its meaning in the
+learner's language -> replay, type along, or dictation (letters hidden until typed correctly). Finishing a round earns device-local XP.
+
+- Speech model: OpenAI Whisper (`Xenova/whisper-base`, multilingual) via `@huggingface/transformers`, run in a Web Worker **on the device**.
+  Audio is never uploaded. The first use downloads the model once (tens of MB, cached by the browser) and the ONNX runtime from a CDN, so it needs a connection that first time.
+- Only the resulting Korean text is sent to the translation service (MyMemory by default, or `VITE_TRANSLATE_ENDPOINT`).
+- "Try an example" uses labelled example data, no microphone or model needed.
+- Notices in the UI: record your own voice or audio you may use; no copyrighted song lyrics.
+- **Not verified:** real transcription quality (the sandbox could not reach the model host), real microphones on phones, other languages' translation quality.
+  If `base` is not accurate enough, change `MODEL` in `src/lib/stt.worker.ts` (e.g. `Xenova/whisper-small`, larger download) or add a server endpoint later.
+
+Typing screens also pop a confetti burst on every correct key (`KeystrokeFX`, ported from K-Pop Typing; off for reduced-motion users).
+The home page links to the separate K-Pop Typing site (`https://kpop.kstarroad.com/`) for lyric typing; lyrics and billing stay there.
+
 ## Audio (pronunciation)
 
 Browser text-to-speech depends on the voices installed on each device, so it can sound foreign. For native-quality audio, generate

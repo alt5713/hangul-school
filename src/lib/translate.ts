@@ -100,3 +100,33 @@ export async function translateToKorean(text: string, from: string): Promise<{ s
   }
   return out;
 }
+
+/** Language options for showing a Korean line in the learner's own language (everything except auto-detect). */
+export const TARGET_LANGS = SOURCE_LANGS.filter((l) => l.code !== 'auto');
+
+/** Translate one Korean line into the learner's language (same endpoint contract, `to` instead of `from`). */
+export async function translateFromKorean(text: string, to: string): Promise<string> {
+  const endpoint = import.meta.env.VITE_TRANSLATE_ENDPOINT as string | undefined;
+  try {
+    if (endpoint) {
+      const r = await fetchWithTimeout(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, from: 'ko', to }),
+      });
+      if (!r.ok) throw new TranslateError('network', `HTTP ${r.status}`);
+      return (((await r.json()) as { text?: string }).text ?? '').trim();
+    }
+    const r = await fetchWithTimeout(
+      `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(`ko|${to}`)}`
+    );
+    if (r.status === 429) throw new TranslateError('quota', 'quota');
+    if (!r.ok) throw new TranslateError('network', `HTTP ${r.status}`);
+    const j = (await r.json()) as { responseStatus?: number | string; responseData?: { translatedText?: string } };
+    if (String(j.responseStatus) === '429') throw new TranslateError('quota', 'quota');
+    return decodeEntities((j.responseData?.translatedText ?? '').trim());
+  } catch (e) {
+    if (e instanceof TranslateError) throw e;
+    throw new TranslateError('network', String(e));
+  }
+}
