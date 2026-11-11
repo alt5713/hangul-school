@@ -27,6 +27,17 @@ export async function signIn(email: string, password: string) {
   const { signInWithEmailAndPassword } = await import('firebase/auth');
   await signInWithEmailAndPassword(auth, email, password);
 }
+/** Teacher (or student) sign-in with a Google account. Closing the popup is not an error. */
+export async function signInWithGoogle() {
+  const { auth } = await firebase();
+  const { GoogleAuthProvider, signInWithPopup } = await import('firebase/auth');
+  try {
+    await signInWithPopup(auth, new GoogleAuthProvider());
+  } catch (e: any) {
+    if (e?.code === 'auth/popup-closed-by-user' || e?.code === 'auth/cancelled-popup-request') return;
+    throw e;
+  }
+}
 export async function signInGuest() {
   const { auth } = await firebase();
   const { signInAnonymously } = await import('firebase/auth');

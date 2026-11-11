@@ -1,5 +1,6 @@
 import { initializeApp } from 'firebase-admin/app';
 import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { setGlobalOptions } from 'firebase-functions/v2';
 import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/https';
 import {
   MAX_CLASSES_PER_STUDENT, MAX_CLASSES_PER_TEACHER, MAX_CLASS_SIZE,
@@ -17,6 +18,9 @@ import {
  * No email or other personal data is stored on class documents.
  */
 initializeApp();
+// Seoul: closest to Korean learners. The client must call the same region (VITE_FUNCTIONS_REGION, default below).
+// maxInstances caps runaway cost: an abusive burst cannot fan out to unlimited instances.
+setGlobalOptions({ region: 'asia-northeast3', maxInstances: 10 });
 const db = getFirestore();
 
 function requireUser(req: CallableRequest) {

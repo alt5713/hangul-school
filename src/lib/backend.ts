@@ -24,7 +24,7 @@ export function firebase() {
     });
     const auth = a.getAuth(app);
     const db = f.getFirestore(app);
-    const fns = fn.getFunctions(app, 'us-central1');
+    const fns = fn.getFunctions(app, (env.VITE_FUNCTIONS_REGION as string | undefined) || 'asia-northeast3');
     if (env.VITE_USE_EMULATORS === '1') {
       const host = window.location.hostname || '127.0.0.1';
       a.connectAuthEmulator(auth, `http://${host}:9099`, { disableWarnings: true });

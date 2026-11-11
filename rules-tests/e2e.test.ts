@@ -7,7 +7,7 @@ import { connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/
 
 function client(name: string) {
   const app = initializeApp({ apiKey: 'fake', projectId: 'demo-hangul-school', appId: 'x' }, name);
-  const auth = getAuth(app); const db = getFirestore(app); const fns = getFunctions(app, 'us-central1');
+  const auth = getAuth(app); const db = getFirestore(app); const fns = getFunctions(app, 'asia-northeast3');
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
   connectFirestoreEmulator(db, '127.0.0.1', 8080);
   connectFunctionsEmulator(fns, '127.0.0.1', 5001);

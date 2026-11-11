@@ -15,12 +15,18 @@
 
 - (2026-11-11) 보안 보강(REQ-008): 순위 조작 방지(제출 간격·하루 XP 상한 6,000), 반 코드 안전 생성·틀린 코드 제한, Permissions-Policy·CSP(Report-Only), firebase 13·functions 의존성 갱신. 테스트·에뮬레이터 통과, 실서버 미검증.
 
+- (2026-11-11) 소유자가 Firebase 프로젝트 `starroad-hangul-school`을 만들고 Blaze로 전환함(Firestore·Auth·배포는 진행 중). 함수 리전을 서울로 변경(REQ-009). 반 XP 상한 6,000 유지. Google 로그인 추가(REQ-010, 팝업 실동작 미검증). 콘솔: Blaze·예산 알림 ₩10,000·Functions 지출 한도 ₩20,000·Firestore 서울·이메일 로그인 설정 완료, Google·익명 로그인과 승인된 도메인은 진행 중.
+
+- (2026-11-11) 소유자가 배포 허락(구두). 배포는 GitHub Actions 수동 실행(`deploy.yml`)으로 하고 키는 소유자가 GitHub에 직접 넣음. rules 4절 변경 제안: _workspace/drafts/REQ-011/rules_4절_변경_제안.md
+
 ## 주요 결정과 이유
 - 서버는 새 Firebase 프로젝트: 어학원 판매용이라 K-pop 서비스와 계정·규칙을 분리.
 - 반 쓰기는 전부 서버 함수: 학생이 자기 XP·순위를 못 바꾸게.
 - 타자 레벨은 코스 진도와 분리: 진도가 느려도 타자 실력은 따로 성장을 보이게.
 - 레벨은 하나만: 게임 XP도 타자 레벨(level.ts, hs.game.v1)에 더한다. 게임 고유 상태(일일 목표·배지·약점)는 hs.arcade.v1. 두 브랜치가 같은 저장 키를 다른 구조로 쓰고 있었기 때문.
 - 게임 브랜치의 옛 rules(백엔드 없음·네이비 톤)는 현재 원칙과 충돌해 rules/에 넣지 않고 _workspace/drafts/REQ-006/에 보관.
+- 서버 리전은 서울: 한국 학습자 지연 감소, 개인정보 국외 이전 설명이 단순해짐. 함수에 maxInstances 10, 콘솔에 서비스 수준 지출 한도.
+- 사이트 호스팅은 Firebase로 통합 검토(Vercel Hobby는 비상업용만 허용, Pro는 월 약 $20).
 - CSP는 Report-Only로 시작: 모델 다운로드·번역·Firebase를 실브라우저에서 확인한 뒤 강제.
 - transformers.js 4 업그레이드 보류: sharp 경고는 Node 전용, 음성 인식은 실기기 확인이 필요.
 
@@ -30,6 +36,6 @@
 - 실제 한글 IME·실기기에서 한글 비·TOPIK 긴 글 입력 확인(미검증).
 - 듣고 배우기의 실제 인식 정확도 확인(마이크·모델 다운로드는 실기기에서). 음성 파일 생성(TTS 키는 소유자).
 - CI에 에뮬레이터 테스트를 넣을지, npm ci 시간(firebase-tools) 줄일지 결정.
-- 소유자: 새 Firebase 프로젝트 생성, Email/Anonymous 로그인 활성화, .firebaserc, .env.local, 배포(README Classroom 절).
+- 소유자: 웹 앱 등록 후 GitHub Variables(VITE_FIREBASE_*)와 Secret(FIREBASE_SERVICE_ACCOUNT) 등록. 그다음 AI가 deploy 워크플로를 실행.
 - 소유자: App Check 활성화 후 함수에 enforceAppCheck, 실서버에서 CSP 보고 확인 후 강제.
 - 이후: 반 삭제·학생 내보내기·코드 재발급, 비밀번호 재설정.
