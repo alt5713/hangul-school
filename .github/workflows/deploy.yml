@@ -1,0 +1,48 @@
+name: Deploy to Firebase
+# Manual only. Needs (set by the owner in GitHub > Settings > Secrets and variables > Actions):
+#   secret   FIREBASE_SERVICE_ACCOUNT  (the service account JSON)
+#   variables VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_PROJECT_ID, VITE_FIREBASE_APP_ID
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'firebase deploy --only (comma separated)'
+        default: 'firestore:rules,firestore:indexes,functions,hosting'
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: firebase-deploy
+  cancel-in-progress: false
+env:
+  FIREBASE_PROJECT: starroad-hangul-school
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm --prefix functions ci
+      - run: npm test
+      - run: npx tsc --noEmit
+      - name: Build site
+        run: npm run build
+        env:
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+      - name: Deploy
+        env:
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          test -n "$SA_JSON" || { echo "FIREBASE_SERVICE_ACCOUNT secret is missing"; exit 1; }
+          printf '%s' "$SA_JSON" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          trap 'rm -f "$RUNNER_TEMP/sa.json"' EXIT
+          npx firebase deploy --project "$FIREBASE_PROJECT" --only "$ONLY" --non-interactive

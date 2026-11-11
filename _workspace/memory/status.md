@@ -17,6 +17,8 @@
 
 - (2026-11-11) 소유자가 Firebase 프로젝트 `starroad-hangul-school`을 만들고 Blaze로 전환함(Firestore·Auth·배포는 진행 중). 함수 리전을 서울로 변경(REQ-009). 반 XP 상한 6,000 유지. Google 로그인 추가(REQ-010, 팝업 실동작 미검증). 콘솔: Blaze·예산 알림 ₩10,000·Functions 지출 한도 ₩20,000·Firestore 서울·이메일 로그인 설정 완료, Google·익명 로그인과 승인된 도메인은 진행 중.
 
+- (2026-11-11) 소유자가 배포 허락(구두). 배포는 GitHub Actions 수동 실행(`deploy.yml`)으로 하고 키는 소유자가 GitHub에 직접 넣음. rules 4절 변경 제안: _workspace/drafts/REQ-011/rules_4절_변경_제안.md
+
 ## 주요 결정과 이유
 - 서버는 새 Firebase 프로젝트: 어학원 판매용이라 K-pop 서비스와 계정·규칙을 분리.
 - 반 쓰기는 전부 서버 함수: 학생이 자기 XP·순위를 못 바꾸게.
@@ -34,6 +36,6 @@
 - 실제 한글 IME·실기기에서 한글 비·TOPIK 긴 글 입력 확인(미검증).
 - 듣고 배우기의 실제 인식 정확도 확인(마이크·모델 다운로드는 실기기에서). 음성 파일 생성(TTS 키는 소유자).
 - CI에 에뮬레이터 테스트를 넣을지, npm ci 시간(firebase-tools) 줄일지 결정.
-- 소유자: 새 Firebase 프로젝트 생성, Email/Anonymous 로그인 활성화, .firebaserc, .env.local, 배포(README Classroom 절).
+- 소유자: 웹 앱 등록 후 GitHub Variables(VITE_FIREBASE_*)와 Secret(FIREBASE_SERVICE_ACCOUNT) 등록. 그다음 AI가 deploy 워크플로를 실행.
 - 소유자: App Check 활성화 후 함수에 enforceAppCheck, 실서버에서 CSP 보고 확인 후 강제.
 - 이후: 반 삭제·학생 내보내기·코드 재발급, 비밀번호 재설정.
