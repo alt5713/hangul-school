@@ -46,3 +46,31 @@ export function rank(members: Member[], mode: RankMode, opts: { wk: string; view
 export function inactive(members: (Member & { lastActiveMs?: number })[], nowMs: number, days = 7) {
   return members.filter((m) => !m.lastActiveMs || nowMs - m.lastActiveMs > days * 86400000);
 }
+
+const csvCell = (v: string | number) => {
+  const s = String(v);
+  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s; // free-text nickname: neutralise spreadsheet formulas
+  return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+};
+
+export const ROSTER_HEAD = ['nickname', 'level', 'xp', 'weekly_xp', 'best_speed_wpm', 'best_cpm', 'avg_accuracy', 'rounds', 'last_active', 'hidden'];
+
+/** Teacher roster as CSV. Nickname and learning stats only: no email, no uid. cpm = WPM x 5 (jamo per minute). */
+export function rosterToCsv(members: (Member & { lastActiveMs?: number })[], wk: string) {
+  const rows = members
+    .slice()
+    .sort((a, b) => a.nickname.localeCompare(b.nickname))
+    .map((m) =>
+      [m.nickname, m.level, m.xp, m.weekKey === wk ? m.weeklyXp : 0, m.bestSpeed, Math.round(m.bestSpeed * 50) / 10, m.avgAccuracy, m.rounds, m.lastActiveMs ? new Date(m.lastActiveMs).toISOString() : '', m.hidden ? 'yes' : 'no']
+        .map(csvCell)
+        .join(',')
+    );
+  return [ROSTER_HEAD.join(','), ...rows].join('\n');
+}
+
+/** Class average over the members a viewer may see (hidden students are left out unless the teacher asks for everyone). */
+export function classAverage(members: Member[], opts: { includeHidden: boolean }) {
+  const list = members.filter((m) => opts.includeHidden || !m.hidden);
+  const avg = (f: (m: Member) => number) => (list.length ? Math.round((list.reduce((s, m) => s + f(m), 0) / list.length) * 10) / 10 : 0);
+  return { n: list.length, bestSpeed: avg((m) => m.bestSpeed), avgAccuracy: avg((m) => m.avgAccuracy), xp: avg((m) => m.xp) };
+}

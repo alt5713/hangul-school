@@ -4,10 +4,13 @@ import { useLang } from '../lib/i18n';
 const LINKS = [
   { to: '/', k: 'navHome' },
   { to: '/course', k: 'navCourse' },
+  { to: '/games', k: 'navGames' },
   { to: '/letters', k: 'navLetters' },
   { to: '/build', k: 'navBuild' },
   { to: '/keyboard', k: 'navKeyboard' },
+  { to: '/topik', k: 'navTopik' },
   { to: '/listen', k: 'navListen' },
+  { to: '/mytext', k: 'navMyText' },
   { to: '/mine', k: 'navMine' },
   { to: '/classroom', k: 'navClassroom' },
   { to: '/class', k: 'navClass' },
@@ -45,7 +48,7 @@ export function Layout({ route, children }: { route: string; children: ReactNode
       <main id="main">{children}</main>
       <footer className="sr-footer">
         <p className="sr-notice">★ {t('brand')} {t('sub')}</p>
-        <p className="sr-copy">{t('footer')}</p>
+        <p className="sr-copy">{t('footer')} · <a href="#/privacy">{lang === 'ko' ? '개인정보 안내(초안)' : 'Privacy (draft)'}</a></p>
       </footer>
     </>
   );

@@ -236,3 +236,53 @@ table.syllabus td.wrap { white-space: normal; min-width: 220px; }
 .p-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; background: var(--text); animation: p-blink 1s steps(1) infinite; }
 @keyframes p-blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .p-caret { animation: none; } }
+/* Game layer */
+.status-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.status-name { margin: 0; font-size: 22px; }
+.streak { margin: 0; font-size: 15px; white-space: nowrap; }
+.meter { height: 10px; background: var(--panel2); border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
+.meter > div { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.3s; }
+.meter.goal > div { background: var(--ok); }
+.xp-gain { font-size: 36px; font-weight: 800; color: var(--accent); margin: 0; }
+.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0; }
+@media (min-width: 560px) { .stat-grid { grid-template-columns: repeat(4, 1fr); } }
+.stat-grid div { background: var(--panel2); border-radius: 12px; padding: 10px; }
+.stat-grid dt { color: var(--muted); font-size: 13px; }
+.stat-grid dd { margin: 2px 0 0; font-size: 22px; font-weight: 700; }
+.badge-row { list-style: none; margin: 8px 0; padding: 0; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.badge { border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; background: var(--panel2); }
+.badge.is-new { border-color: var(--accent); }
+.badge-grid { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+@media (min-width: 640px) { .badge-grid { grid-template-columns: repeat(3, 1fr); } }
+.badge-card { display: grid; gap: 2px; justify-items: center; text-align: center; padding: 14px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); opacity: 0.6; }
+.badge-card.is-got { opacity: 1; border-color: var(--accent); }
+.badge-ico { font-size: 30px; }
+.sprint-card.is-ok { border-color: var(--ok); }
+.sprint-card .p-target { font-size: clamp(72px, 22vw, 128px); }
+
+/* Heat map */
+.kb-key.has-heat { background: color-mix(in srgb, var(--bad) calc(var(--heat) * 75%), var(--panel)); border-color: color-mix(in srgb, var(--bad) calc(var(--heat) * 100%), var(--line)); }
+
+/* Hangul Rain */
+.rain-field { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 70%, #fde68a 100%); }
+.drop { position: absolute; display: grid; gap: 1px; transform: translateX(0); max-width: 24%; }
+.drop-w { font-size: 26px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+.drop-h { font-size: 11px; color: var(--accent2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drop.is-active .drop-w { text-shadow: 0 0 12px rgba(245, 158, 11, 0.55); }
+.drop .ch { color: var(--text); }
+.drop .ch.ok { color: var(--ok); }
+.drop .ch.cur { color: var(--accent2); }
+.drop .ch.bad { color: var(--bad); }
+.rain-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--accent2); opacity: 0.6; }
+.gauge { letter-spacing: 2px; }
+@media (max-width: 559px) { .drop { max-width: 30%; } .drop-w { font-size: 22px; } }
+
+/* TOPIK Writing */
+.topik-bar { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 12px; margin: 0 -4px 8px; background: #fffdf2; border: 1px solid var(--line); border-radius: 12px; white-space: nowrap; }
+.topik-bar .btn { white-space: nowrap; }
+.topik-field { display: block; margin: 12px 0; }
+.topik-field textarea { width: 100%; margin-top: 6px; padding: 12px 14px; font: inherit; font-size: 18px; line-height: 1.7; background: var(--panel); color: var(--text); border: 2px solid var(--line); border-radius: 12px; resize: vertical; }
+.topik-field textarea:focus { border-color: var(--accent); outline: none; }
+.passage { line-height: 2; font-size: 18px; }
+.passage .blank { border-bottom: 2px solid var(--accent); padding: 0 6px; }
+.cnt-under { color: var(--accent2); }

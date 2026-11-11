@@ -1,4 +1,5 @@
 import { LEVELS, UNITS, stepTitle } from '../data/curriculum';
+import { GameStatus } from '../components/GameStatus';
 import { isUnitComplete, loadProgress, resumeTarget } from '../lib/progress';
 import { LevelCard } from '../components/LevelCard';
 import { useLang } from '../lib/i18n';
@@ -24,10 +25,13 @@ export function Home() {
         <a className="btn primary" href={`#/unit/${unit.id}/${started ? step : 'learn'}`}>
           {started ? `${t('continue')}: ${L('Unit', '유닛')} ${unit.no} · ${stepTitle(unit, step)[lang]}` : L('Start Unit 1', '유닛 1 시작')}
         </a>
+        <a className="btn ghost" href="#/start">{L('Practise now or teach a class', '바로 연습 · 수업에서 쓰기')}</a>
         <a className="btn ghost" href="#/syllabus">{L('Syllabus for instructors', '교수자용 강의 계획')}</a>
       </p>
 
       <LevelCard />
+      <GameStatus />
+      <p><a className="btn ghost" href="#/games">🎮 {L('Play Key Sprint & Hangul Rain', '키 사냥 · 한글 비 하러 가기')}</a></p>
 
       <section className="card cta" aria-labelledby="setup-h">
         <h2 id="setup-h">{t('setupTitle')}</h2>
