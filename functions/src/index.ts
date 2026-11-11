@@ -2,8 +2,9 @@ import { initializeApp } from 'firebase-admin/app';
 import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/https';
 import {
-  MAX_CLASSES_PER_STUDENT, MAX_CLASSES_PER_TEACHER, MAX_CLASS_SIZE, MIN_SUBMIT_GAP_MS,
-  applyRound, cleanName, emptyStats, generateCode, normalizeCode, validateRound, type MemberStats,
+  MAX_CLASSES_PER_STUDENT, MAX_CLASSES_PER_TEACHER, MAX_CLASS_SIZE,
+  applyRound, cleanName, emptyStats, generateCode, joinAttempt, normalizeCode, submitGapOk, validateRound,
+  type MemberStats,
 } from './logic';
 
 /**
@@ -12,6 +13,7 @@ import {
  *   classCodes/{code}                 { classId }                       server-only
  *   classes/{classId}/members/{uid}   { uid, nickname, hidden, ...MemberStats, lastActive, lastSubmitMs, joinedAt }
  *   userClasses/{uid}                 { classIds: string[] }            read by the user
+ *   joinAttempts/{uid}                { windowStart, fails }            server-only (wrong-code rate limit)
  * No email or other personal data is stored on class documents.
  */
 initializeApp();
@@ -37,8 +39,11 @@ export const createClass = onCall(async (req) => {
   for (let i = 0; i < 8; i++) {
     const code = generateCode();
     try {
-      await db.collection('classCodes').doc(code).create({ classId: classRef.id }); // create() fails if the code exists
-      await classRef.set({ name, ownerUid: auth.uid, code, createdAt: FieldValue.serverTimestamp(), memberCount: 0 });
+      // One atomic batch: create() fails if the code exists, and no orphan code is left if the class write fails.
+      const batch = db.batch();
+      batch.create(db.collection('classCodes').doc(code), { classId: classRef.id });
+      batch.set(classRef, { name, ownerUid: auth.uid, code, createdAt: FieldValue.serverTimestamp(), memberCount: 0 });
+      await batch.commit();
       return { classId: classRef.id, code };
     } catch (e: any) {
       if (e?.code !== 6 /* ALREADY_EXISTS */) throw e;
@@ -55,8 +60,15 @@ export const joinClass = onCall(async (req) => {
   if (code.length !== 6) throw new HttpsError('invalid-argument', 'Enter the 6-character class code.');
   if (!nickname) throw new HttpsError('invalid-argument', 'Nickname is required.');
 
+  // Limit wrong guesses per user so codes cannot be brute-forced.
+  const attemptsRef = db.collection('joinAttempts').doc(auth.uid);
+  const attempt = joinAttempt((await attemptsRef.get()).data(), Date.now());
+  if (!attempt.allowed) throw new HttpsError('resource-exhausted', 'Too many wrong codes. Try again later.');
   const codeSnap = await db.collection('classCodes').doc(code).get();
-  if (!codeSnap.exists) throw new HttpsError('not-found', 'No class with that code.');
+  if (!codeSnap.exists) {
+    await attemptsRef.set({ windowStart: attempt.windowStart, fails: attempt.fails + 1 });
+    throw new HttpsError('not-found', 'No class with that code.');
+  }
   const classId = codeSnap.data()!.classId as string;
   const classRef = db.collection('classes').doc(classId);
   const memberRef = classRef.collection('members').doc(auth.uid);
@@ -97,10 +109,10 @@ export const submitRound = onCall(async (req) => {
     if (!snap.exists) throw new HttpsError('permission-denied', 'Not a member of this class.');
     const d = snap.data()!;
     const nowMs = Date.now();
-    if (nowMs - (d.lastSubmitMs ?? 0) < MIN_SUBMIT_GAP_MS) throw new HttpsError('resource-exhausted', 'Too fast.');
+    if (!submitGapOk(nowMs, d.lastSubmitMs ?? 0, check.round.seconds)) throw new HttpsError('resource-exhausted', 'Too fast.');
     const prev: MemberStats = {
       xp: d.xp, level: d.level, bestSpeed: d.bestSpeed, avgAccuracy: d.avgAccuracy,
-      rounds: d.rounds, weeklyXp: d.weeklyXp, weekKey: d.weekKey,
+      rounds: d.rounds, weeklyXp: d.weeklyXp, weekKey: d.weekKey, dailyXp: d.dailyXp, dayKey: d.dayKey,
     };
     const { next, gained, leveledUp } = applyRound(prev, check.round, new Date(nowMs));
     tx.update(memberRef, { ...next, lastActive: Timestamp.fromMillis(nowMs), lastSubmitMs: nowMs });

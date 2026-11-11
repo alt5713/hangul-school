@@ -1,3 +1,5 @@
+import { randomInt } from 'node:crypto';
+
 /**
  * Pure rules for the class backend. No Firebase imports, so vitest can test it directly (tests/classLogic.test.ts).
  * The XP/level rules mirror src/lib/level.ts; a test keeps the two in sync.
@@ -10,6 +12,14 @@ export const MIN_SUBMIT_GAP_MS = 3000;
 export const MAX_CLASS_SIZE = 200;
 export const MAX_CLASSES_PER_TEACHER = 20;
 export const MAX_CLASSES_PER_STUDENT = 5;
+/** Anti-abuse cap on XP one member can earn in a UTC day (about 1-2 hours of steady typing). */
+export const DAILY_XP_CAP = 6000;
+/** Allowed clock slack when checking that a round's claimed length fits in the time since the last submit. */
+export const ROUND_SLACK_MS = 2000;
+/** Wrong join codes allowed per user per window before joining is paused. */
+export const MAX_JOIN_FAILS = 10;
+export const JOIN_FAIL_WINDOW_MS = 60 * 60 * 1000;
+const LESSON_ID = /^[A-Za-z0-9/_-]{1,40}$/;
 export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O/1/I
 
 export function accuracyMultiplier(acc: number) {
@@ -36,10 +46,31 @@ export function weekKey(d: Date) {
   return `${y}-W${String(week).padStart(2, '0')}`;
 }
 
-export function generateCode(rand: () => number = Math.random, len = 6) {
+/** Join code from a cryptographically secure source by default (codes must not be predictable). */
+export function generateCode(pick: (n: number) => number = (n) => randomInt(n), len = 6) {
   let s = '';
-  for (let i = 0; i < len; i++) s += CODE_ALPHABET[Math.floor(rand() * CODE_ALPHABET.length)];
+  for (let i = 0; i < len; i++) s += CODE_ALPHABET[pick(CODE_ALPHABET.length)];
   return s;
+}
+
+/** UTC day key, e.g. 2026-11-11. The daily XP cap resets when this changes. */
+export const dayKey = (d: Date) => d.toISOString().slice(0, 10);
+
+/**
+ * Can this round be accepted now? A round cannot be longer than the time since the previous submit,
+ * so a client cannot claim long rounds back to back to farm XP.
+ */
+export function submitGapOk(nowMs: number, lastSubmitMs: number, seconds: number) {
+  const gap = nowMs - (lastSubmitMs || 0);
+  return gap >= MIN_SUBMIT_GAP_MS && gap + ROUND_SLACK_MS >= seconds * 1000;
+}
+
+/** Rate limit for wrong join codes. Returns the next counter state and whether this attempt is allowed. */
+export function joinAttempt(prev: { windowStart?: number; fails?: number } | undefined, nowMs: number) {
+  const fresh = !prev?.windowStart || nowMs - prev.windowStart >= JOIN_FAIL_WINDOW_MS;
+  const windowStart = fresh ? nowMs : prev!.windowStart!;
+  const fails = fresh ? 0 : prev!.fails ?? 0;
+  return { allowed: fails < MAX_JOIN_FAILS, windowStart, fails };
 }
 export function normalizeCode(raw: unknown) {
   return typeof raw === 'string' ? raw.toUpperCase().replace(/[^A-Z0-9]/g, '') : '';
@@ -63,7 +94,7 @@ export type RoundCheck = { ok: true; round: RoundInput & { speed: number } } | {
 /** Validate a client-reported round. Speed is recomputed here from jamo and seconds; the client's speed is ignored. */
 export function validateRound(x: any): RoundCheck {
   const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : NaN);
-  const lessonId = typeof x?.lessonId === 'string' ? x.lessonId.slice(0, 40) : '';
+  const lessonId = typeof x?.lessonId === 'string' && LESSON_ID.test(x.lessonId) ? x.lessonId : '';
   const accuracy = num(x?.accuracy);
   const jamo = num(x?.jamo);
   const maxCombo = num(x?.maxCombo);
@@ -86,15 +117,21 @@ export interface MemberStats {
   rounds: number;
   weeklyXp: number;
   weekKey: string;
+  /** XP earned on dayKey (for DAILY_XP_CAP). Missing on members created before the cap existed. */
+  dailyXp?: number;
+  dayKey?: string;
 }
 export const emptyStats = (now: Date): MemberStats => ({
   xp: 0, level: 1, bestSpeed: 0, avgAccuracy: 0, rounds: 0, weeklyXp: 0, weekKey: weekKey(now),
+  dailyXp: 0, dayKey: dayKey(now),
 });
 
 /** Fold one validated round into a member's stats. */
 export function applyRound(prev: MemberStats, r: RoundInput & { speed: number }, now: Date) {
   const wk = weekKey(now);
-  const gained = xpFor(r.jamo, r.accuracy, r.maxCombo);
+  const dk = dayKey(now);
+  const dailyBase = prev.dayKey === dk ? prev.dailyXp ?? 0 : 0;
+  const gained = Math.max(0, Math.min(xpFor(r.jamo, r.accuracy, r.maxCombo), DAILY_XP_CAP - dailyBase));
   const weeklyBase = prev.weekKey === wk ? prev.weeklyXp : 0;
   const xp = prev.xp + gained;
   const rounds = prev.rounds + 1;
@@ -106,6 +143,8 @@ export function applyRound(prev: MemberStats, r: RoundInput & { speed: number },
     rounds,
     weeklyXp: weeklyBase + gained,
     weekKey: wk,
+    dailyXp: dailyBase + gained,
+    dayKey: dk,
   };
   return { next, gained, leveledUp: next.level > prev.level };
 }
