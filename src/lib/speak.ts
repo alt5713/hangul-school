@@ -38,17 +38,30 @@ function loadManifest() {
   return manifestLoad;
 }
 
-export async function speak(text: string) {
+export interface SpeakOptions {
+  /** Speech rate, 0.5-1.5 (default 0.85). */
+  rate?: number;
+  /** Only use voices that run on this device (no text leaves the device). */
+  localOnly?: boolean;
+}
+
+/** Local (on-device) Korean voices only. */
+export const localKoVoices = () => koVoices().filter((v) => v.localService);
+export const hasLocalKoVoice = () => localKoVoices().length > 0;
+
+/** Returns what happened so the UI can explain a silent result. */
+export async function speak(text: string, opts: SpeakOptions = {}): Promise<'file' | 'voice' | 'none'> {
   try {
     await loadManifest();
     const file = fileFor(manifest, text);
     if (file) {
       current?.pause();
       const a = new Audio(`audio/${file}`);
+      a.playbackRate = Math.min(1.5, Math.max(0.5, (opts.rate ?? 0.85) / 0.85));
       current = a;
       try {
         await a.play();
-        return;
+        return 'file';
       } catch {
         /* fall back to the browser voice */
       }
@@ -56,29 +69,37 @@ export async function speak(text: string) {
   } catch {
     /* ignore */
   }
-  speakBrowser(text);
+  return (await speakBrowser(text, opts)) ? 'voice' : 'none';
 }
 
-function speakBrowser(text: string) {
-  try {
-    if (!('speechSynthesis' in window)) return;
-    const synth = window.speechSynthesis;
-    const go = () => {
-      synth.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'ko-KR';
-      const v = pickKoVoice();
-      if (v) u.voice = v;
-      u.rate = 0.85;
-      synth.speak(u);
-    };
-    // Voices load asynchronously in some browsers; wait once if the list is still empty.
-    if (!synth.getVoices().length) {
-      synth.addEventListener('voiceschanged', go, { once: true });
-      return;
+function speakBrowser(text: string, opts: SpeakOptions): Promise<boolean> {
+  return new Promise((resolve) => {
+    try {
+      if (!('speechSynthesis' in window)) return resolve(false);
+      const synth = window.speechSynthesis;
+      const go = () => {
+        const pool = opts.localOnly ? localKoVoices() : koVoices();
+        const v = pickKoVoice(pool);
+        if (opts.localOnly && !v) return resolve(false);
+        synth.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ko-KR';
+        if (v) u.voice = v;
+        u.rate = Math.min(1.5, Math.max(0.5, opts.rate ?? 0.85));
+        synth.speak(u);
+        resolve(true);
+      };
+      // Voices load asynchronously in some browsers; wait once if the list is still empty.
+      if (!synth.getVoices().length) {
+        let done = false;
+        const once = () => { if (!done) { done = true; go(); } };
+        synth.addEventListener('voiceschanged', once, { once: true });
+        setTimeout(() => { if (!done) { done = true; resolve(false); } }, 1500);
+        return;
+      }
+      go();
+    } catch {
+      resolve(false);
     }
-    go();
-  } catch {
-    /* ignore */
-  }
+  });
 }

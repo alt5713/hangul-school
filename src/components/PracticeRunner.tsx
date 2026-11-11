@@ -6,6 +6,7 @@ import { awardResult, type Award } from '../lib/award';
 import { reportRound } from '../lib/classApi';
 import { LEVEL_TITLES } from '../lib/level';
 import { Practice } from './Practice';
+import { cpm } from '../lib/score';
 import { FinaleFX } from './KeystrokeFX';
 
 interface Props {
@@ -33,7 +34,7 @@ export function PracticeRunner({ set, showRoman, showKeyboard, passAcc, onResult
         {passed && <FinaleFX />}
         <h2>{passed ? t('done') : L('Almost there', '조금만 더!')}</h2>
         <p className="stars" aria-label={`${result.stars} / 3`}>{'★'.repeat(result.stars)}{'☆'.repeat(3 - result.stars)}</p>
-        <p>{t('speed')}: <b>{result.speed}</b> · {t('accuracy')}: <b>{result.accuracy}%</b> · {t('time')}: <b>{result.seconds}s</b> · {t('combo')}: <b>{result.maxCombo ?? 0}</b></p>
+        <p>{t('speed')}: <b>{result.speed}</b> WPM · <b>{cpm(result.jamo ?? 0, result.seconds)}</b> {L('keystrokes/min', '타/분')} · {t('accuracy')}: <b>{result.accuracy}%</b> · {t('time')}: <b>{result.seconds}s</b> · {t('combo')}: <b>{result.maxCombo ?? 0}</b></p>
         {award && (
           <p className={award.leveledUp ? 'ok-text levelup' : 'muted'} role="status">
             +{award.gained} XP · Lv {award.after.level} {LEVEL_TITLES[award.after.level - 1][lang]}
