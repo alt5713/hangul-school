@@ -98,7 +98,7 @@ Students can hide themselves from the leaderboard or leave (their record in that
 - Stored per member: nickname, XP, level, best speed, average accuracy, rounds, weekly XP, last active. No email on class documents.
 - Region: Cloud Functions run in Seoul (`asia-northeast3`, set in `functions/src/index.ts`); the client reads `VITE_FUNCTIONS_REGION` (same default). Create Firestore in `asia-northeast3` too (it cannot be changed later).
 - Without `VITE_FIREBASE_*` the Classroom page shows a notice and a sample-data preview; the rest of the app is unchanged.
-- Setup by the owner (not done by this repo's automation): create the Firebase project, enable Email/Password and Anonymous sign-in,
+- Setup by the owner (not done by this repo's automation): create the Firebase project, enable Email/Password, Google and Anonymous sign-in (add your site's domain under Authentication > Settings > Authorized domains),
   add a `.firebaserc`, copy `.env.example` to `.env.local`, then `firebase deploy` (rules, functions, hosting).
 - Tests: `npm test` (logic, ranking), `npm run test:rules` (Firestore rules on the emulator), `npm run test:e2e` (Auth + Functions + Firestore emulators; needs Java).
 

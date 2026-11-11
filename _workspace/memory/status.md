@@ -15,7 +15,7 @@
 
 - (2026-11-11) 보안 보강(REQ-008): 순위 조작 방지(제출 간격·하루 XP 상한 6,000), 반 코드 안전 생성·틀린 코드 제한, Permissions-Policy·CSP(Report-Only), firebase 13·functions 의존성 갱신. 테스트·에뮬레이터 통과, 실서버 미검증.
 
-- (2026-11-11) 소유자가 Firebase 프로젝트 `starroad-hangul-school`을 만들고 Blaze로 전환함(Firestore·Auth·배포는 진행 중). 함수 리전을 서울로 변경(REQ-009). 반 XP 상한 6,000 유지.
+- (2026-11-11) 소유자가 Firebase 프로젝트 `starroad-hangul-school`을 만들고 Blaze로 전환함(Firestore·Auth·배포는 진행 중). 함수 리전을 서울로 변경(REQ-009). 반 XP 상한 6,000 유지. Google 로그인 추가(REQ-010, 팝업 실동작 미검증). 콘솔: Blaze·예산 알림 ₩10,000·Functions 지출 한도 ₩20,000·Firestore 서울·이메일 로그인 설정 완료, Google·익명 로그인과 승인된 도메인은 진행 중.
 
 ## 주요 결정과 이유
 - 서버는 새 Firebase 프로젝트: 어학원 판매용이라 K-pop 서비스와 계정·규칙을 분리.

@@ -114,6 +114,10 @@ function SignIn({ L, run, err }: { L: (en: string, ko: string) => string; run: (
   return (
     <section className="card" aria-labelledby="si-h">
       <h2 id="si-h">{L('Sign in', '로그인')}</h2>
+      <p className="row">
+        <button className="btn primary" type="button" onClick={() => run(api.signInWithGoogle)}>{L('Continue with Google', 'Google 계정으로 계속')}</button>
+      </p>
+      <p className="muted small">{L('or with email', '또는 이메일로')}</p>
       <form className="form" onSubmit={(e) => { e.preventDefault(); run(() => api.signIn(email, pw)); }}>
         <label>{L('Email (teachers, or students who want to keep progress)', '이메일 (교사, 또는 기록을 이어 가고 싶은 학생)')}
           <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
@@ -135,7 +139,7 @@ function SignIn({ L, run, err }: { L: (en: string, ko: string) => string; run: (
 
 function Create({ L, user, run, onDone }: { L: (en: string, ko: string) => string; user: api.User; run: (f: () => Promise<unknown>) => Promise<void>; onDone: (id: string) => void }) {
   const [name, setName] = useState('');
-  if (user.anonymous) return <div className="hub-card"><h2>{L('Create a class', '반 만들기')}</h2><p className="muted">{L('Teachers: sign in with an email account to create a class.', '교사는 이메일 계정으로 로그인하면 반을 만들 수 있어요.')}</p></div>;
+  if (user.anonymous) return <div className="hub-card"><h2>{L('Create a class', '반 만들기')}</h2><p className="muted">{L('Teachers: sign in with a Google or email account to create a class.', '교사는 Google 또는 이메일 계정으로 로그인하면 반을 만들 수 있어요.')}</p></div>;
   return (
     <form className="card form" onSubmit={(e) => { e.preventDefault(); run(async () => { const r = await api.createClass(name); setName(''); onDone(r.classId); }); }}>
       <h2>{L('Create a class (teacher)', '반 만들기 (교사)')}</h2>
