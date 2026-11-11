@@ -21,6 +21,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check settings are present
+        env:
+          A: ${{ vars.VITE_FIREBASE_API_KEY }}
+          B: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          C: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          D: ${{ vars.VITE_FIREBASE_APP_ID }}
+          S: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          missing=""
+          [ -n "$A" ] || missing="$missing VITE_FIREBASE_API_KEY"
+          [ -n "$B" ] || missing="$missing VITE_FIREBASE_AUTH_DOMAIN"
+          [ -n "$C" ] || missing="$missing VITE_FIREBASE_PROJECT_ID"
+          [ -n "$D" ] || missing="$missing VITE_FIREBASE_APP_ID"
+          [ -n "$S" ] || missing="$missing FIREBASE_SERVICE_ACCOUNT(secret)"
+          if [ -n "$missing" ]; then echo "Missing in GitHub Actions settings:$missing"; exit 1; fi
+          [ "$C" = "$FIREBASE_PROJECT" ] || { echo "VITE_FIREBASE_PROJECT_ID ($C) does not match $FIREBASE_PROJECT"; exit 1; }
       - uses: actions/setup-node@v4
         with:
           node-version: 22
