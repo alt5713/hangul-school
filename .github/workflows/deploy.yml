@@ -61,4 +61,6 @@ jobs:
           printf '%s' "$SA_JSON" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           trap 'rm -f "$RUNNER_TEMP/sa.json"' EXIT
-          npx firebase deploy --project "$FIREBASE_PROJECT" --only "$ONLY" --non-interactive
+          # --force: also lets the CLI set the container-image cleanup policy for the functions region
+          # (without it the deploy ends in an error after the functions are already live).
+          npx firebase deploy --project "$FIREBASE_PROJECT" --only "$ONLY" --non-interactive --force
