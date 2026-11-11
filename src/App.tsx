@@ -14,6 +14,9 @@ import { ClassroomPage } from './pages/ClassroomPage';
 import { MinePage } from './pages/MinePage';
 import { ListenPage } from './pages/ListenPage';
 import { TopikPage } from './pages/TopikPage';
+import { MyTextPage } from './pages/MyTextPage';
+import { PrivacyPage } from './pages/PrivacyPage';
+import { ForClassesPage } from './pages/ForClassesPage';
 import { ErrorBoundary, NotFound, Notices } from './components/Notices';
 import { GamePlayPage, GamesPage } from './pages/GamesPage';
 import { useLang } from './lib/i18n';
@@ -58,6 +61,9 @@ export default function App() {
   else if (section === 'games' && arg && arg2) page = <GamePlayPage key={route} mode={arg} unitId={arg2} />;
   else if (section === 'games') page = <GamesPage />;
   else if (section === 'topik') page = <TopikPage />;
+  else if (section === 'mytext') page = <MyTextPage />;
+  else if (section === 'privacy') page = <PrivacyPage />;
+  else if (section === 'start') page = <ForClassesPage />;
   else if (!section) page = <Home />;
   else page = <NotFound />;
 

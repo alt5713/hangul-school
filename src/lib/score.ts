@@ -79,3 +79,8 @@ export function tailText(raw: string, consumed: number): string {
   }
   return out;
 }
+
+/** Keystrokes (jamo) per minute, the unit Korean teachers know as 타/분. Same minimum duration as `speed`. */
+export function cpm(jamo: number, seconds: number) {
+  return Math.round((jamo / (Math.max(seconds, 3) / 60)) * 10) / 10;
+}

@@ -77,6 +77,7 @@ const DICT = {
   navBuild: { en: 'Build', ko: '조립' },
   navMine: { en: 'My Sentence', ko: '내 문장' },
   navTopik: { en: 'TOPIK Writing', ko: 'TOPIK 쓰기' },
+  navMyText: { en: 'My Text', ko: '내 글' },
   navListen: { en: 'Listen & Learn', ko: '듣고 배우기' },
   lettersTitle: { en: 'Consonants & Vowels', ko: '자음과 모음' },
   lettersLead: { en: 'Hangul has 14 basic consonants and 10 basic vowels. Tap a letter to hear it.', ko: '한글에는 기본 자음 14개와 기본 모음 10개가 있어요. 글자를 누르면 소리를 들을 수 있어요.' },

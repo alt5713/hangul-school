@@ -4,6 +4,7 @@ import { FinaleFX } from '../components/KeystrokeFX';
 import type { PracticeSet } from '../data/curriculum';
 import { awardResult, type Award } from '../lib/award';
 import { LEVEL_TITLES } from '../lib/level';
+import { cpm } from '../lib/score';
 import { speak } from '../lib/speak';
 import { EXAMPLE_SEGMENTS, MAX_BYTES, MAX_SECONDS, SttError, decodeAudio, toLines, transcribeKorean, type Progress, type Segment } from '../lib/stt';
 import { loadRoman, loadSets, saveSets, type Result } from '../lib/storage';
@@ -188,7 +189,7 @@ export function ListenPage() {
             <FinaleFX />
             <h2>{L('Done!', '완료!')}</h2>
             <p className="stars">{'★'.repeat(result.r.stars)}{'☆'.repeat(3 - result.r.stars)}</p>
-            <p>{L('Speed', '속도')}: <b>{result.r.speed}</b> · {L('Accuracy', '정확도')}: <b>{result.r.accuracy}%</b> · {L('Time', '시간')}: <b>{result.r.seconds}s</b> · {L('Combo', '콤보')}: <b>{result.r.maxCombo ?? 0}</b></p>
+            <p>{L('Speed', '속도')}: <b>{result.r.speed}</b> WPM · <b>{cpm(result.r.jamo ?? 0, result.r.seconds)}</b> {L('keystrokes/min', '타/분')} · {L('Accuracy', '정확도')}: <b>{result.r.accuracy}%</b> · {L('Time', '시간')}: <b>{result.r.seconds}s</b> · {L('Combo', '콤보')}: <b>{result.r.maxCombo ?? 0}</b></p>
             <p className={result.a.leveledUp ? 'ok-text levelup' : 'muted'} role="status">
               +{result.a.gained} XP · Lv {result.a.after.level} {LEVEL_TITLES[result.a.after.level - 1][lang]}
               {result.a.leveledUp && ` — ${L('Level up!', '레벨 업!')}`}

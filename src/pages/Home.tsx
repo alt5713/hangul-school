@@ -25,6 +25,7 @@ export function Home() {
         <a className="btn primary" href={`#/unit/${unit.id}/${started ? step : 'learn'}`}>
           {started ? `${t('continue')}: ${L('Unit', '유닛')} ${unit.no} · ${stepTitle(unit, step)[lang]}` : L('Start Unit 1', '유닛 1 시작')}
         </a>
+        <a className="btn ghost" href="#/start">{L('Practise now or teach a class', '바로 연습 · 수업에서 쓰기')}</a>
         <a className="btn ghost" href="#/syllabus">{L('Syllabus for instructors', '교수자용 강의 계획')}</a>
       </p>
 

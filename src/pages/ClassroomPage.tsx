@@ -3,7 +3,7 @@ import { backendConfigured } from '../lib/backend';
 import * as api from '../lib/classApi';
 import { useLang } from '../lib/i18n';
 import { LEVEL_TITLES } from '../lib/level';
-import { inactive, rank, weekKey, type Member, type RankMode } from '../lib/ranking';
+import { classAverage, inactive, rank, rosterToCsv, weekKey, type Member, type RankMode } from '../lib/ranking';
 
 type Row = Member & { lastActiveMs?: number };
 
@@ -195,8 +195,32 @@ function Board({ rows, L, viewerIsTeacher, selfUid }: { rows: Row[]; L: (en: str
   const idle = useMemo(() => (viewerIsTeacher ? inactive(rows, Date.now()).map((m) => m.uid) : []), [rows, viewerIsTeacher]);
   const modes: [RankMode, string][] = [['weekly', L('This week', '이번 주')], ['xp', L('Total XP', '누적 XP')], ['speed', L('Speed', '속도')], ['accuracy', L('Accuracy', '정확도')]];
   if (rows.length === 0) return <p className="muted">{L('No students yet.', '아직 학생이 없어요.')}</p>;
+  const avg = classAverage(rows, { includeHidden: viewerIsTeacher });
+  const me = rows.find((m) => m.uid === selfUid);
   return (
     <>
+      <p className="card small" role="status">
+        {L('Class average', '반 평균')} ({avg.n} {L('students', '명')}{viewerIsTeacher ? '' : `, ${L('hidden students excluded', '숨긴 학생 제외')}`}): {L('speed', '속도')} <b>{avg.bestSpeed}</b> WPM ({Math.round(avg.bestSpeed * 50) / 10} {L('keystrokes/min', '타/분')}) · {L('accuracy', '정확도')} <b>{avg.avgAccuracy}%</b>
+        {me && <> · {L('you', '나')}: <b>{me.bestSpeed}</b> WPM · <b>{me.avgAccuracy}%</b></>}
+      </p>
+      {viewerIsTeacher && (
+        <p className="row">
+          <button
+            type="button"
+            className="btn ghost sm"
+            onClick={() => {
+              const blob = new Blob(['\ufeff' + rosterToCsv(rows, wk)], { type: 'text/csv;charset=utf-8' });
+              const a = document.createElement('a');
+              a.href = URL.createObjectURL(blob);
+              a.download = 'class-roster.csv';
+              a.click();
+              URL.revokeObjectURL(a.href);
+            }}
+          >
+            {L('Download class CSV (nicknames and stats only)', '반 전체 CSV 받기(닉네임·기록만)')}
+          </button>
+        </p>
+      )}
       <div className="chips" role="group" aria-label={L('Rank by', '정렬 기준')}>
         {modes.map(([m, label]) => <button key={m} type="button" className="chip" aria-pressed={mode === m} onClick={() => setMode(m)}>{label}</button>)}
       </div>

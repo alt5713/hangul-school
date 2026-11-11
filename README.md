@@ -98,6 +98,15 @@ Students can hide themselves from the leaderboard or leave (their record in that
   add a `.firebaserc`, copy `.env.example` to `.env.local`, then `firebase deploy` (rules, functions, hosting).
 - Tests: `npm test` (logic, ranking), `npm run test:rules` (Firestore rules on the emulator), `npm run test:e2e` (Auth + Functions + Firestore emulators; needs Java).
 
+## My Text, Start page, Privacy draft
+
+- `#/mytext` (**My Text**): paste Korean text -> NFC normalisation and sentence split (12 sentences, 120 characters each, emoji removed) -> **type** it -> **listen** (on-device voices only unless the learner ticks "allow online voices"; speed slow/normal/fast) -> **dictation** (text hidden, submit, original revealed with a character-level diff and a "words to practise" list) -> **say it** (record, on-device Whisper, shows a *recognition match*, which is **not a pronunciation score**). Nothing is translated or uploaded. Non-Korean text is refused and pointed to My Sentence.
+- Results show WPM and **keystrokes/min (타/분)** side by side.
+- Classroom (needs the class server): class average and "me vs class" line (hidden students excluded for students), teacher roster CSV (nickname and stats only, no email, formula-safe, UTF-8 BOM).
+- `#/start`: plain routing page ("practise now" / "teach a class"); layout waits for the design team.
+- `#/privacy`: **draft, before legal review**, describing what stays on the device and what can leave it.
+- `vercel.json` also sends `Permissions-Policy` (microphone only for this site). No CSP yet (needs testing with the speech model CDN).
+
 ## Listen & Learn (voice to text)
 
 `#/listen`: record Korean (or upload audio, max 60 s / 25 MB) -> Whisper turns it into Korean lines -> each line shows its meaning in the
