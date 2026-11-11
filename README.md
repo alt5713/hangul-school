@@ -72,6 +72,9 @@ Students can hide themselves from the leaderboard or leave (their record in that
   `firestore.rules`, `firebase.json`, client `src/lib/classApi.ts`, page `src/pages/ClassroomPage.tsx`.
 - Clients only read Firestore; every write is a Cloud Function (`createClass`, `joinClass`, `submitRound`, `setRankVisible`, `leaveClass`).
   The server recomputes speed from jamo and seconds, validates ranges, rejects implausible speed (>150) and rapid resubmits, and computes XP itself.
+- Anti-abuse (server): a round cannot claim to be longer than the time since the member's previous submit (2 s slack),
+  XP per member is capped at 6,000 per UTC day, lesson ids must match `[A-Za-z0-9/_-]{1,40}`, join codes come from
+  `crypto.randomInt`, and 10 wrong join codes per user per hour pause joining (`joinAttempts/{uid}`, server-only).
 - Stored per member: nickname, XP, level, best speed, average accuracy, rounds, weekly XP, last active. No email on class documents.
 - Without `VITE_FIREBASE_*` the Classroom page shows a notice and a sample-data preview; the rest of the app is unchanged.
 - Setup by the owner (not done by this repo's automation): create the Firebase project, enable Email/Password and Anonymous sign-in,
@@ -102,6 +105,14 @@ files once and ship them with the site: `GOOGLE_TTS_API_KEY=... npx vite-node sc
 browser voice for anything not in the manifest (e.g. free-form Build syllables). The key stays in your shell; never commit it.
 Human recordings can replace any file (keep the name from `manifest.json`). Check the TTS provider's pricing and terms first.
 
+## Security headers
+
+`vercel.json` and `firebase.json` send `nosniff`, `X-Frame-Options: DENY`, a strict referrer policy, a `Permissions-Policy`
+(microphone for this site only; camera, location, payment, USB off) and a **report-only** Content-Security-Policy.
+The CSP lists the origins the app uses (jsDelivr and Google Fonts for fonts, Hugging Face for the Whisper model,
+MyMemory for translation, Google APIs for Firebase). It only reports for now; after checking the browser console on the
+live site (Listen & Learn, translation, Classroom), rename the header to `Content-Security-Policy` to enforce it.
+
 ## CI and error handling
 
 `.github/workflows/ci.yml` runs `npm test`, `npx tsc --noEmit` and `npm run build` on every push and pull request (Node 20).
@@ -128,7 +139,7 @@ Not checked with a real screen reader (NVDA, VoiceOver, TalkBack).
 
 ## Roadmap
 
-- Teacher tools: delete/rename class, export, code reset; App Check; password reset
+- Teacher tools: delete/rename class, remove a student, export, code reset; App Check; password reset
 - More UI languages (JA, ZH, VI, ES) — add keys in `src/lib/i18n.tsx`
 - Optional "lyrics mode" using licensed or user-supplied lyrics
 - Server-side translation proxy (see Translation)

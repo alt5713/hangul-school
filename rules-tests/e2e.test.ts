@@ -47,6 +47,15 @@ describe('class flow on emulators', () => {
     expect(all.size).toBe(2);
     expect((await getDoc(doc(s1.db, 'classes', classId))).data()?.memberCount).toBe(2);
 
+    // A round cannot claim to be longer than the time since the previous submit.
+    await new Promise((r) => setTimeout(r, 3200));
+    await expect(s1.call('submitRound', { classId, ...round, seconds: 600 })).rejects.toThrow(/too fast/i);
+
+    // Wrong codes are rate-limited per user, so codes cannot be brute-forced.
+    const bf = client('bf'); await signInAnonymously(bf.auth);
+    for (let i = 0; i < 10; i++) await expect(bf.call('joinClass', { code: 'ZZZZZ' + 'ABCDEFGHJK'[i], nickname: 'x' })).rejects.toThrow(/No class/i);
+    await expect(bf.call('joinClass', { code, nickname: 'x' })).rejects.toThrow(/Too many wrong codes/i);
+
     await s1.call('leaveClass', { classId });
     expect((await getDoc(doc(s1.db, 'userClasses', s1.auth.currentUser!.uid))).data()?.classIds).toEqual([]);
   }, 60000);

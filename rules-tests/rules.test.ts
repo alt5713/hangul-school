@@ -69,6 +69,8 @@ describe('writes are server-only', () => {
     await assertFails(setDoc(doc(as('s1'), 'userClasses/s1'), { classIds: ['c1', 'c2'] }));
     await assertFails(getDoc(doc(as('s1'), 'classCodes/ABC234')));
     await assertFails(setDoc(doc(as('s1'), 'classCodes/NEW234'), { classId: 'c2' }));
+    await assertFails(getDoc(doc(as('s1'), 'joinAttempts/s1'))); // rate-limit counter is server-only
+    await assertFails(setDoc(doc(as('s1'), 'joinAttempts/s1'), { fails: 0 }));
   });
   it('users read only their own userClasses', async () => {
     await assertSucceeds(getDoc(doc(as('s1'), 'userClasses/s1')));
