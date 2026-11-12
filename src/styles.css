@@ -286,3 +286,6 @@ table.syllabus td.wrap { white-space: normal; min-width: 220px; }
 .passage { line-height: 2; font-size: 18px; }
 .passage .blank { border-bottom: 2px solid var(--accent); padding: 0 6px; }
 .cnt-under { color: var(--accent2); }
+
+.sr-trial { max-width: 960px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 16px; font-size: 14px; background: var(--accent); color: var(--on-accent); }
+.sr-trial button { background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; min-height: 32px; }

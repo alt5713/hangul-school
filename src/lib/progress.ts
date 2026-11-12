@@ -1,4 +1,5 @@
 import { reportStorage } from './health';
+import { isTrialActive } from './trial';
 import { UNITS, stepsOf, type StepId, type Unit } from '../data/curriculum';
 
 export interface StepRec {
@@ -57,7 +58,7 @@ export function markStep(unitId: string, step: StepId, score: number, pass: bool
 export const isUnitComplete = (p: Progress, u: Unit) => !!p[u.id]?.test?.pass;
 
 export function isUnlocked(p: Progress, u: Unit, s: Settings = loadSettings()) {
-  if (s.unlockAll) return true;
+  if (s.unlockAll || isTrialActive()) return true;
   const i = UNITS.findIndex((x) => x.id === u.id);
   return i <= 0 || isUnitComplete(p, UNITS[i - 1]);
 }
