@@ -42,4 +42,4 @@
 - 소유자: 웹 앱 등록 후 GitHub Variables(VITE_FIREBASE_*)와 Secret(FIREBASE_SERVICE_ACCOUNT) 등록. 그다음 AI가 deploy 워크플로를 실행.
 - 소유자: App Check 활성화 후 함수에 enforceAppCheck, 실서버에서 CSP 보고 확인 후 강제.
 - 이후: 반 삭제·학생 내보내기·코드 재발급, 비밀번호 재설정.
-- 소유자: 체험 링크용 `VITE_TRIAL_CODES`를 Vercel Preview/Production에 등록(재배포 필요), PR 검수·머지.
+- 소유자: 체험 링크용 `VITE_TRIAL_CODES`를 GitHub Actions Variables에 등록, PR #11 검수·머지, Deploy to Firebase 수동 실행(라이브 https://starroad-hangul-school.web.app).
