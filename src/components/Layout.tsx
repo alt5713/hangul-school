@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { TRIAL_EVENT, clearTrialNotice, endTrial, getTrialNotice, isTrialActive } from '../lib/trial';
 import { useLang } from '../lib/i18n';
 
 const LINKS = [
@@ -19,6 +20,15 @@ const LINKS = [
 
 export function Layout({ route, children }: { route: string; children: ReactNode }) {
   const { t, lang, setLang } = useLang();
+  const [, bump] = useState(0);
+  useEffect(() => {
+    const f = () => bump((n) => n + 1);
+    window.addEventListener(TRIAL_EVENT, f);
+    return () => window.removeEventListener(TRIAL_EVENT, f);
+  }, []);
+  const trial = isTrialActive();
+  const notice = getTrialNotice();
+  const ko = lang === 'ko';
   const section = '/' + (route.split('/')[1] ?? '');
   const current = section === '/unit' ? '/course' : section;
   return (
@@ -35,6 +45,20 @@ export function Layout({ route, children }: { route: string; children: ReactNode
             ))}
           </div>
         </div>
+        {trial && (
+          <div className="sr-trial" role="status">
+            <span>{ko ? '체험 모드: 모든 유닛이 열려 있어요' : 'Trial mode: all units are open'}</span>
+            <button type="button" onClick={endTrial}>{ko ? '체험 끄기' : 'Turn off'}</button>
+          </div>
+        )}
+        {!trial && notice && (
+          <div className="sr-trial" role="status">
+            <span>{notice === 'expired'
+              ? (ko ? '이 체험 링크는 기간이 끝났어요.' : 'This trial link has expired.')
+              : (ko ? '체험 코드가 올바르지 않아요.' : 'That trial code is not valid.')}</span>
+            <button type="button" onClick={clearTrialNotice}>{ko ? '닫기' : 'Dismiss'}</button>
+          </div>
+        )}
         <nav className="sr-nav" aria-label="Main">
           <ul>
             {LINKS.map((l) => (

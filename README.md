@@ -175,3 +175,6 @@ Not checked with a real screen reader (NVDA, VoiceOver, TalkBack).
 - Optional "lyrics mode" using licensed or user-supplied lyrics
 - Server-side translation proxy (see Translation)
 - Recorded audio (current pronunciation uses the browser's text-to-speech, which varies by device)
+
+## Trial link (interviews)
+`https://starroad-hangul-school.web.app/?trial=<code>` (or `#/course?trial=<code>`) opens every unit, step and game in that browser until the banner's "Turn off" button is pressed or 2026-12-31 23:59 KST passes. Codes are shared, non-secret, and come from `VITE_TRIAL_CODES` (comma separated; empty = disabled). It is baked in at build time: the owner sets GitHub Actions Variable `VITE_TRIAL_CODES` (never in git), and `deploy.yml` passes it to the build; it takes effect after the next manual `Deploy to Firebase` run. It is stored separately (`hs.trial.v1`) from the teacher's "Open all units" switch and never touches progress.

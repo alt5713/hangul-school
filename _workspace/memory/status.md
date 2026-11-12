@@ -19,6 +19,8 @@
 
 - (2026-11-11) 소유자가 배포 허락(구두). 배포는 GitHub Actions 수동 실행(`deploy.yml`)으로 하고 키는 소유자가 GitHub에 직접 넣음. rules 4절 변경 제안: _workspace/drafts/REQ-011/rules_4절_변경_제안.md
 
+- (2026-11-12) REQ-011: 체험 링크(`?trial=코드`)로 모든 유닛 열기. 코드는 `VITE_TRIAL_CODES`, 만료 2026-12-31 KST, 끄기 배너. PR 검수 대기(머지·배포·환경변수 등록은 소유자).
+
 ## 주요 결정과 이유
 - 서버는 새 Firebase 프로젝트: 어학원 판매용이라 K-pop 서비스와 계정·규칙을 분리.
 - 반 쓰기는 전부 서버 함수: 학생이 자기 XP·순위를 못 바꾸게.
@@ -29,6 +31,7 @@
 - 사이트 호스팅은 Firebase로 통합 검토(Vercel Hobby는 비상업용만 허용, Pro는 월 약 $20).
 - CSP는 Report-Only로 시작: 모델 다운로드·번역·Firebase를 실브라우저에서 확인한 뒤 강제.
 - transformers.js 4 업그레이드 보류: sharp 경고는 Node 전용, 음성 인식은 실기기 확인이 필요.
+- 체험 잠금 해제는 교사 unlockAll과 별도 저장 키(hs.trial.v1): ClassPage가 설정 객체를 덮어써 같은 객체에 두면 서로 지워짐.
 
 ## 다음 할 일
 - 소유자: 이 작업 환경의 허용 호스트에 hangul-school.vercel.app을 추가하면 라이브 검증이 가능(장부 4번 참고). 개인정보 초안 법무 검토. 반 서버 연결.
@@ -39,3 +42,4 @@
 - 소유자: 웹 앱 등록 후 GitHub Variables(VITE_FIREBASE_*)와 Secret(FIREBASE_SERVICE_ACCOUNT) 등록. 그다음 AI가 deploy 워크플로를 실행.
 - 소유자: App Check 활성화 후 함수에 enforceAppCheck, 실서버에서 CSP 보고 확인 후 강제.
 - 이후: 반 삭제·학생 내보내기·코드 재발급, 비밀번호 재설정.
+- 소유자: 체험 링크용 `VITE_TRIAL_CODES`를 GitHub Actions Variables에 등록, PR #11 검수·머지, Deploy to Firebase 수동 실행(라이브 https://starroad-hangul-school.web.app).
