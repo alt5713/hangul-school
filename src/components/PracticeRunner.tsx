@@ -12,6 +12,7 @@ import { FinaleFX } from './KeystrokeFX';
 interface Props {
   set: PracticeSet;
   showRoman: boolean;
+  showAssembly?: boolean;
   showKeyboard?: boolean;
   /** Minimum accuracy to pass (undefined = always passes). */
   passAcc?: number;
@@ -19,7 +20,7 @@ interface Props {
   next?: ReactNode;
 }
 
-export function PracticeRunner({ set, showRoman, showKeyboard, passAcc, onResult, next }: Props) {
+export function PracticeRunner({ set, showRoman, showAssembly, showKeyboard, passAcc, onResult, next }: Props) {
   const { t, lang } = useLang();
   const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
   const [result, setResult] = useState<Result | null>(null);
@@ -65,6 +66,7 @@ export function PracticeRunner({ set, showRoman, showKeyboard, passAcc, onResult
       key={round}
       lesson={set}
       showRoman={showRoman}
+      showAssembly={showAssembly}
       showKeyboard={showKeyboard}
       onDone={(r) => {
         setAward(awardResult(r));

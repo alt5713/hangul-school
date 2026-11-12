@@ -1,1 +1,5 @@
 DONE REQ-007; PR #7
+
+[조립식 수정] PR: https://github.com/alt5713/hangul-school/pull/13 (feat/jamo-breakdown-1112, 머지·배포 안 함)
+- 원인: Practice가 한 글자 단어에만 조립식을 만들던 조건(`length === 1`). 이제 유니코드 분해로 모든 단어·문장에 `연 = ㅇ + ㅕ + ㄴ` 표시(겹받침·겹모음 괄호 표시, 긴 문장은 지금 칠 글자만, 현재 글자 강조).
+- "자모 조립 보기" 체크박스(기본 켜짐, hs.assembly.v1). 테스트 105개 통과·tsc·build 통과. 모바일 폭·실제 IME는 미검증.

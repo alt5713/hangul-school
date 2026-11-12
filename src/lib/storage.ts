@@ -22,6 +22,7 @@ const K_RESULTS = 'hs.results.v1';
 const K_PROFILE = 'hs.profile.v1';
 const K_LANG = 'hs.lang.v1';
 const K_ROMAN = 'hs.roman.v1';
+const K_ASSEMBLY = 'hs.assembly.v1';
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -54,6 +55,9 @@ export const loadLang = () => read<'en' | 'ko'>(K_LANG, navigator.language?.star
 export const saveLang = (l: 'en' | 'ko') => write(K_LANG, l);
 export const loadRoman = () => read<boolean>(K_ROMAN, true);
 export const saveRoman = (v: boolean) => write(K_ROMAN, v);
+/** Show the jamo assembly (ㅊ + ㅐ + ㄱ = 책) under practice targets. Default on. */
+export const loadAssembly = () => read<boolean>(K_ASSEMBLY, true);
+export const saveAssembly = (v: boolean) => write(K_ASSEMBLY, v);
 
 /** Best result per lesson. */
 export function bestByLesson(results: Result[]) {

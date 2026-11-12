@@ -97,15 +97,32 @@ export function decompose(ch: string): { initial: string; vowel: string; final: 
   return { initial: CHO[Math.floor(n / 588)], vowel: JUNG[Math.floor((n % 588) / 28)], final: JONG[n % 28] };
 }
 
-/** Assembly line shown under a target: "ㅊ + ㅐ + ㄱ = 책". Words up to `max` syllables show every syllable;
- *  longer text shows only the syllable being typed (index `at` in the text, or the next hangul syllable after it). */
-export function assemblyLine(text: string, at = 0, max = 4): string {
-  const syl = Array.from(text)
-    .map((c, i) => ({ c, i, d: decompose(c) }))
-    .filter((x) => x.d);
-  if (!syl.length) return '';
-  const shown = syl.length <= max ? syl : [syl.find((x) => x.i >= at) ?? syl[syl.length - 1]];
-  return shown.map((x) => `${[x.d!.initial, x.d!.vowel, x.d!.final].filter(Boolean).join(' + ')} = ${x.c}`).join('   ·   ');
+export interface AssemblySyllable {
+  /** Index of the syllable in the Array.from(text) of the target. */
+  index: number;
+  ch: string;
+  /** initial, vowel, optional final. Compound vowels/finals are written like "ㅙ(ㅗ+ㅐ)" so the keys to press are visible. */
+  parts: string[];
+}
+const partLabel = (j: string) => (SPLIT[j] ? `${j}(${SPLIT[j].join('+')})` : j);
+
+/** Every Hangul syllable of the text with its jamo, from Unicode decomposition (no hand-written data).
+ *  Spaces, punctuation, digits and Latin letters are skipped. */
+export function assemblyOf(text: string): AssemblySyllable[] {
+  const out: AssemblySyllable[] = [];
+  Array.from(text).forEach((ch, index) => {
+    const d = decompose(ch);
+    if (d) out.push({ index, ch, parts: [d.initial, d.vowel, d.final].filter(Boolean).map(partLabel) });
+  });
+  return out;
+}
+export const formatSyllable = (s: AssemblySyllable) => `${s.ch} = ${s.parts.join(' + ')}`;
+
+/** Which syllables to show: all of a short word, else only the one being typed (at = index in the text). */
+export function assemblyToShow(text: string, at = 0, max = 4): AssemblySyllable[] {
+  const all = assemblyOf(text);
+  if (all.length <= max) return all;
+  return [all.find((x) => x.index >= at) ?? all[all.length - 1]];
 }
 
 /** Jamo that sound-name learners need: 기역, 니은, 디귿 ... */
