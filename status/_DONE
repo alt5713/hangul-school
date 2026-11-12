@@ -1,1 +1,4 @@
-DONE REQ-007; PR #7
+PR: https://github.com/alt5713/hangul-school/pull/12 (feat/typing-sound-1112 -> main, 머지·배포 안 함)
+1) 단계 연습에서 키마다 Web Audio 합성 소리(일반/스페이스·엔터/틀린 키), 음원 파일 없음, 스피커 토글 `hs.sound.v1`(기본 켜짐·중간).
+2) keydown 기준 키당 1회(IME 포함), 길게 누름 무음, 오류는 조용히 무시. trial.ts·잠금 로직 무변경.
+3) npm test 105 통과, tsc·build 통과. 실제 소리·실기기·실제 IME는 미검증.
