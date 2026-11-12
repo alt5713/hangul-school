@@ -41,7 +41,7 @@ describe('score', () => {
   });
 });
 
-import { compose, decompose, vowelShape } from '../src/lib/jamo';
+import { assemblyLine, compose, decompose, vowelShape } from '../src/lib/jamo';
 import { splitSentences } from '../src/lib/translate';
 import { romanize } from '../src/lib/romanize';
 
@@ -69,5 +69,24 @@ describe('translate helpers', () => {
   it('romanizes approximately', () => {
     expect(romanize('한글')).toBe('hangeul');
     expect(romanize('노래')).toBe('norae');
+  });
+});
+
+describe('assemblyLine', () => {
+  it('single syllable keeps the old format', () => {
+    expect(assemblyLine('책')).toBe('ㅊ + ㅐ + ㄱ = 책');
+    expect(assemblyLine('가')).toBe('ㄱ + ㅏ = 가');
+  });
+  it('shows every syllable of a short word', () => {
+    expect(assemblyLine('연필')).toBe('ㅇ + ㅕ + ㄴ = 연   ·   ㅍ + ㅣ + ㄹ = 필');
+  });
+  it('long text follows the syllable being typed, skipping spaces', () => {
+    const s = '저는 학생이에요';
+    expect(assemblyLine(s, 0)).toBe('ㅈ + ㅓ = 저');
+    expect(assemblyLine(s, 2)).toBe('ㅎ + ㅏ + ㄱ = 학'); // index 2 is the space: next syllable
+    expect(assemblyLine(s, 99)).toBe('ㅇ + ㅛ = 요');
+  });
+  it('no hangul, no line', () => {
+    expect(assemblyLine('abc 123')).toBe('');
   });
 });

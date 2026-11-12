@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Item, PracticeSet } from '../data/curriculum';
-import { decompose, disassemble } from '../lib/jamo';
+import { assemblyLine, disassemble } from '../lib/jamo';
 import { romanize } from '../lib/romanize';
 import { accuracy, currentJamo, jamoComplete, matchJamo, speed, stars, tailText } from '../lib/score';
 import { saveResult, type Result } from '../lib/storage';
@@ -118,10 +118,9 @@ export function Practice({ lesson, showRoman, showKeyboard = true, onDone, blind
 
   const liveAcc = accuracy(typedJamo.current, typedJamo.current + errors.current);
   const liveSpeed = elapsed > 0 ? speed(typedJamo.current, Math.max(elapsed, 3000)) : 0;
-  const parts = Array.from(item.text).length === 1 ? decompose(item.text) : null;
-  const breakdown = parts ? [parts.initial, parts.vowel, parts.final].filter(Boolean).join(' + ') + ` = ${item.text}` : '';
   const chars = Array.from(item.text);
   const typedChars = Array.from(value);
+  const breakdown = assemblyLine(item.text, typedChars.length);
 
   return (
     <div className="practice">

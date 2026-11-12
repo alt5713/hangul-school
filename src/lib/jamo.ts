@@ -97,6 +97,17 @@ export function decompose(ch: string): { initial: string; vowel: string; final: 
   return { initial: CHO[Math.floor(n / 588)], vowel: JUNG[Math.floor((n % 588) / 28)], final: JONG[n % 28] };
 }
 
+/** Assembly line shown under a target: "ㅊ + ㅐ + ㄱ = 책". Words up to `max` syllables show every syllable;
+ *  longer text shows only the syllable being typed (index `at` in the text, or the next hangul syllable after it). */
+export function assemblyLine(text: string, at = 0, max = 4): string {
+  const syl = Array.from(text)
+    .map((c, i) => ({ c, i, d: decompose(c) }))
+    .filter((x) => x.d);
+  if (!syl.length) return '';
+  const shown = syl.length <= max ? syl : [syl.find((x) => x.i >= at) ?? syl[syl.length - 1]];
+  return shown.map((x) => `${[x.d!.initial, x.d!.vowel, x.d!.final].filter(Boolean).join(' + ')} = ${x.c}`).join('   ·   ');
+}
+
 /** Jamo that sound-name learners need: 기역, 니은, 디귿 ... */
 export const JAMO_NAMES: Record<string, { ko: string; roman: string }> = {
   ㄱ: { ko: '기역', roman: 'giyeok' }, ㄴ: { ko: '니은', roman: 'nieun' }, ㄷ: { ko: '디귿', roman: 'digeut' },
