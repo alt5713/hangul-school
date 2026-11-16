@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { getUnit, stepTitle, type StepId } from '../data/curriculum';
 import { clearProgress, loadSettings, saveSettings } from '../lib/progress';
-import { useLang } from '../lib/i18n';
+import { useLang, loc } from '../lib/i18n';
 import { clearResults, clearTopik, loadProfile, loadResults, loadTopik, resultsToCsv, saveProfile } from '../lib/storage';
 import { topikCsvRow } from '../lib/topik';
 
@@ -15,7 +15,7 @@ export function ClassPage() {
   const label = (id: string) => {
     const [u, st] = id.split('/');
     const unit = getUnit(u);
-    return unit && st ? `${unit.no}. ${unit.title[lang]} · ${stepTitle(unit, st as StepId)[lang]}` : id;
+    return unit && st ? `${unit.no}. ${loc(unit.title, lang)} · ${loc(stepTitle(unit, st as StepId), lang)}` : id;
   };
 
   function exportCsv() {

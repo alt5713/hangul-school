@@ -1,12 +1,12 @@
 import { Component, useEffect, useState, type ReactNode } from 'react';
-import { useLang } from '../lib/i18n';
+import { useLang, tr } from '../lib/i18n';
 import { storageHasFailed, subscribeHealth } from '../lib/health';
 import { hasKoVoice } from '../lib/speak';
 
 /** Offline + "progress could not be saved" banners. The course keeps working in both cases. */
 export function Notices() {
   const { lang } = useLang();
-  const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
+  const L = (en: string, ko: string) => tr(lang, en, ko);
   const [online, setOnline] = useState(() => navigator.onLine !== false);
   const [failed, setFailed] = useState(storageHasFailed);
   const [noVoice, setNoVoice] = useState(false);
@@ -69,7 +69,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: b
 
 export function NotFound() {
   const { lang } = useLang();
-  const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
+  const L = (en: string, ko: string) => tr(lang, en, ko);
   return (
     <section className="card">
       <h1>{L('Page not found', '페이지를 찾을 수 없어요')}</h1>

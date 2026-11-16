@@ -1,9 +1,9 @@
-import { useLang } from '../lib/i18n';
+import { useLang, tr } from '../lib/i18n';
 
 /** Routing placeholder for "start practising now" and "use it in class". Plain layout on purpose: visuals wait for the design team. */
 export function ForClassesPage() {
   const { lang } = useLang();
-  const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
+  const L = (en: string, ko: string) => tr(lang, en, ko);
   return (
     <>
       <p className="kicker">STARROAD · START</p>

@@ -181,3 +181,6 @@ Not checked with a real screen reader (NVDA, VoiceOver, TalkBack).
 
 ## Typing sound
 Typing screens (practice steps, Hangul Rain, Key Sprint, TOPIK Writing, My Text, My Sentence) play a short synthesized key sound (Web Audio, no audio files). Speaker button in the header toggles it. Fields opt in with the `data-typing-sound` attribute; the setting is stored in `hs.sound.v1` (default on, medium volume). One sound per key press (no sound for held-key repeats or shortcuts); wrong keys add a short dull sound. Failures are silent. Code: `src/lib/sound.ts`.
+
+## Languages
+The UI has four languages: English, Korean, Japanese and Simplified Chinese (header buttons; first visit follows the browser language). Japanese and Chinese text lives in `src/lib/i18n.ja.ts` and `src/lib/i18n.zh.ts`, keyed by the English source string; anything missing shows in English. Phase 1 covers navigation, home, course/unit/step screens, practice, quiz and notices. Word meanings, games, TOPIK, My Text and class pages are still English/Korean only. The translations are an AI draft and need native-speaker review.

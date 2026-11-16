@@ -2,11 +2,11 @@ import { LEVELS, UNITS, stepTitle } from '../data/curriculum';
 import { GameStatus } from '../components/GameStatus';
 import { isUnitComplete, loadProgress, resumeTarget } from '../lib/progress';
 import { LevelCard } from '../components/LevelCard';
-import { useLang } from '../lib/i18n';
+import { useLang, tr, loc } from '../lib/i18n';
 
 export function Home() {
   const { t, lang } = useLang();
-  const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
+  const L = (en: string, ko: string) => tr(lang, en, ko);
   const p = loadProgress();
   const started = Object.keys(p).length > 0;
   const { unit, step } = resumeTarget(p);
@@ -23,7 +23,7 @@ export function Home() {
       </p>
       <p className="row">
         <a className="btn primary" href={`#/unit/${unit.id}/${started ? step : 'learn'}`}>
-          {started ? `${t('continue')}: ${L('Unit', '유닛')} ${unit.no} · ${stepTitle(unit, step)[lang]}` : L('Start Unit 1', '유닛 1 시작')}
+          {started ? `${t('continue')}: ${L('Unit', '유닛')} ${unit.no} · ${loc(stepTitle(unit, step), lang)}` : L('Start Unit 1', '유닛 1 시작')}
         </a>
         <a className="btn ghost" href="#/start">{L('Practise now or teach a class', '바로 연습 · 수업에서 쓰기')}</a>
         <a className="btn ghost" href="#/syllabus">{L('Syllabus for instructors', '교수자용 강의 계획')}</a>
@@ -47,8 +47,8 @@ export function Home() {
             <li key={lv.n}>
               <a className="hub-card" href={`#/course#level-${lv.n}`}>
                 <p className="kicker">LEVEL {lv.n}</p>
-                <h2>{lv.title[lang]}</h2>
-                <p>{lv.desc[lang]}</p>
+                <h2>{loc(lv.title, lang)}</h2>
+                <p>{loc(lv.desc, lang)}</p>
                 <span className="sr-badge">{L('Units', '유닛')} {us[0].no}–{us[us.length - 1].no} · {d}/{us.length} ✓</span>
               </a>
             </li>

@@ -1,9 +1,9 @@
-import { useLang } from '../lib/i18n';
+import { useLang, tr } from '../lib/i18n';
 
 /** Draft privacy notice. Describes what the current code does; it is not legal advice and has not been reviewed. */
 export function PrivacyPage() {
   const { lang } = useLang();
-  const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
+  const L = (en: string, ko: string) => tr(lang, en, ko);
   return (
     <>
       <p className="card err" role="note" style={{ fontWeight: 700 }}>{L('Draft: before legal review. Not final.', '초안: 법무 검토 전이에요. 확정본이 아니에요.')}</p>
