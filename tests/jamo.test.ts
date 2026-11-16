@@ -41,7 +41,7 @@ describe('score', () => {
   });
 });
 
-import { compose, decompose, vowelShape } from '../src/lib/jamo';
+import { assemblyOf, assemblyToShow, compose, decompose, formatSyllable, vowelShape } from '../src/lib/jamo';
 import { splitSentences } from '../src/lib/translate';
 import { romanize } from '../src/lib/romanize';
 
@@ -69,5 +69,31 @@ describe('translate helpers', () => {
   it('romanizes approximately', () => {
     expect(romanize('한글')).toBe('hangeul');
     expect(romanize('노래')).toBe('norae');
+  });
+});
+
+describe('assembly (Unicode decomposition)', () => {
+  const line = (t: string) => assemblyOf(t).map(formatSyllable);
+  it('책, 연필, 빵, 의자', () => {
+    expect(line('책')).toEqual(['책 = ㅊ + ㅐ + ㄱ']);
+    expect(line('연필')).toEqual(['연 = ㅇ + ㅕ + ㄴ', '필 = ㅍ + ㅣ + ㄹ']);
+    expect(line('빵')).toEqual(['빵 = ㅃ + ㅏ + ㅇ']);
+    expect(line('의자')).toEqual(['의 = ㅇ + ㅢ(ㅡ+ㅣ)', '자 = ㅈ + ㅏ']);
+  });
+  it('compound finals and vowels: 닭, 읽다, 왜', () => {
+    expect(line('닭')).toEqual(['닭 = ㄷ + ㅏ + ㄺ(ㄹ+ㄱ)']);
+    expect(line('읽다')).toEqual(['읽 = ㅇ + ㅣ + ㄺ(ㄹ+ㄱ)', '다 = ㄷ + ㅏ']);
+    expect(line('왜')).toEqual(['왜 = ㅇ + ㅙ(ㅗ+ㅐ)']);
+  });
+  it('skips spaces, punctuation, digits and Latin', () => {
+    expect(line('저는 A1, 학생!')).toEqual(['저 = ㅈ + ㅓ', '는 = ㄴ + ㅡ + ㄴ', '학 = ㅎ + ㅏ + ㄱ', '생 = ㅅ + ㅐ + ㅇ']);
+    expect(assemblyOf('abc 123')).toEqual([]);
+  });
+  it('short words show all, long text follows the typed syllable', () => {
+    expect(assemblyToShow('연필').length).toBe(2);
+    const s = '저는 학생이에요';
+    expect(assemblyToShow(s, 0)[0].ch).toBe('저');
+    expect(assemblyToShow(s, 2)[0].ch).toBe('학'); // index 2 is the space: next syllable
+    expect(assemblyToShow(s, 99)[0].ch).toBe('요');
   });
 });

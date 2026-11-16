@@ -290,6 +290,9 @@ table.syllabus td.wrap { white-space: normal; min-width: 220px; }
 .sr-trial { max-width: 960px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 16px; font-size: 14px; background: var(--accent); color: var(--on-accent); }
 .sr-trial button { background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; min-height: 32px; }
 
+.p-break .p-syl { white-space: nowrap; padding: 0 2px; border-radius: 6px; }
+.p-break .p-syl.now { background: var(--accent); color: var(--on-accent); }
+.p-break .p-sep { color: var(--muted); }
 .practice { position: relative; }
 .sound-toggle { position: absolute; top: 0; right: 0; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
 .sound-toggle[aria-pressed='true'] { color: var(--accent); }

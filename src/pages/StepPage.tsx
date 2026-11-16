@@ -5,7 +5,7 @@ import { LearnStep } from '../components/LearnStep';
 import { PracticeRunner } from '../components/PracticeRunner';
 import { Quiz } from '../components/Quiz';
 import { isUnlocked, loadProgress, markStep } from '../lib/progress';
-import { loadRoman, saveResult, saveRoman } from '../lib/storage';
+import { loadAssembly, loadRoman, saveAssembly, saveResult, saveRoman } from '../lib/storage';
 import { stars } from '../lib/score';
 import { useLang } from '../lib/i18n';
 
@@ -13,6 +13,7 @@ export function StepPage({ unitId, step }: { unitId: string; step: StepId }) {
   const { lang, t } = useLang();
   const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
   const [roman, setRoman] = useState(loadRoman);
+  const [assembly, setAssembly] = useState(loadAssembly);
   const [, setTick] = useState(0);
   const unit = getUnit(unitId);
   if (!unit || !stepsOf(unit).includes(step)) return <p><a href="#/course">← {L('Course', '코스')}</a></p>;
@@ -65,11 +66,18 @@ export function StepPage({ unitId, step }: { unitId: string; step: StepId }) {
             {t('showRoman')}
           </label>
         )}
+        {!isTest && (
+          <label className="check">
+            <input type="checkbox" checked={assembly} onChange={(e) => { setAssembly(e.target.checked); saveAssembly(e.target.checked); }} />
+            {t('showAssembly')}
+          </label>
+        )}
         {isTest && <p className="card small">{L(`No keyboard or romanization in the test. You need ${PASS_TEST}% accuracy.`, `테스트에는 화면 키보드와 로마자가 없어요. 정확도 ${PASS_TEST}% 이상이면 통과예요.`)}</p>}
         <PracticeRunner
           key={step}
           set={set}
           showRoman={isTest ? false : roman}
+          showAssembly={isTest ? false : assembly}
           showKeyboard={!isTest}
           passAcc={isTest ? PASS_TEST : undefined}
           onResult={(r, passed) => mark(r.accuracy, passed)}

@@ -38,6 +38,7 @@ const DICT = {
   notDone: { en: 'Not tried yet', ko: '아직 안 했어요' },
   back: { en: '← Lessons', ko: '← 레슨 목록' },
   showRoman: { en: 'Show romanization', ko: '로마자 보기' },
+  showAssembly: { en: 'Show jamo assembly', ko: '자모 조립 보기' },
   typeHere: { en: 'Type here…', ko: '여기에 입력…' },
   speed: { en: 'Speed', ko: '속도' },
   accuracy: { en: 'Accuracy', ko: '정확도' },

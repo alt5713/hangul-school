@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Item, PracticeSet } from '../data/curriculum';
-import { decompose, disassemble } from '../lib/jamo';
+import { assemblyToShow, disassemble, formatSyllable } from '../lib/jamo';
 import { romanize } from '../lib/romanize';
 import { accuracy, currentJamo, jamoComplete, matchJamo, speed, stars, tailText } from '../lib/score';
-import { saveResult, type Result } from '../lib/storage';
+import { loadAssembly, saveResult, type Result } from '../lib/storage';
 import { useLang } from '../lib/i18n';
 import { Keyboard } from './Keyboard';
 import { KeystrokeFX, type KeystrokeFXHandle } from './KeystrokeFX';
@@ -13,6 +13,8 @@ import { ensureAudio, getSound, kindForKey, playTypingSound, updateSound } from 
 interface Props {
   lesson: PracticeSet;
   showRoman: boolean;
+  /** Jamo assembly under the target. Default: the saved setting. */
+  showAssembly?: boolean;
   /** Hide the on-screen keyboard (unit tests). */
   showKeyboard?: boolean;
   onDone: (r: Result) => void;
@@ -22,7 +24,7 @@ interface Props {
   extra?: (item: Item, index: number) => ReactNode;
 }
 
-export function Practice({ lesson, showRoman, showKeyboard = true, onDone, blind = false, extra }: Props) {
+export function Practice({ lesson, showRoman, showAssembly = loadAssembly(), showKeyboard = true, onDone, blind = false, extra }: Props) {
   const { t, lang } = useLang();
   const [idx, setIdx] = useState(0);
   const [raw, setRaw] = useState('');
@@ -145,10 +147,10 @@ export function Practice({ lesson, showRoman, showKeyboard = true, onDone, blind
 
   const liveAcc = accuracy(typedJamo.current, typedJamo.current + errors.current);
   const liveSpeed = elapsed > 0 ? speed(typedJamo.current, Math.max(elapsed, 3000)) : 0;
-  const parts = Array.from(item.text).length === 1 ? decompose(item.text) : null;
-  const breakdown = parts ? [parts.initial, parts.vowel, parts.final].filter(Boolean).join(' + ') + ` = ${item.text}` : '';
   const chars = Array.from(item.text);
   const typedChars = Array.from(value);
+  const assembly = assemblyToShow(item.text, typedChars.length);
+  const cur = Math.min(typedChars.length, chars.length - 1);
 
   return (
     <div className="practice" onPointerDown={() => ensureAudio()}>
@@ -180,7 +182,16 @@ export function Practice({ lesson, showRoman, showKeyboard = true, onDone, blind
             return <span key={i} className={`ch ${cls}`}>{shown}</span>;
           })}
         </div>
-        {breakdown && !blind && <div className="p-break" lang="ko">{breakdown}</div>}
+        {showAssembly && !blind && assembly.length > 0 && (
+          <div className="p-break" lang="ko">
+            {assembly.map((a, i) => (
+              <span key={a.index}>
+                {i > 0 && <span className="p-sep"> · </span>}
+                <span className={a.index === cur ? 'p-syl now' : 'p-syl'}>{formatSyllable(a)}</span>
+              </span>
+            ))}
+          </div>
+        )}
         {showRoman && !blind && <div className="p-roman">{item.roman ?? romanize(item.text)}</div>}
         {item.en && <div className="p-en">{item.en}</div>}
         {extra?.(item, idx)}
