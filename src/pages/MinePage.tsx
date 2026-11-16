@@ -78,7 +78,7 @@ export function MinePage() {
         </label>
         <label>
           {t('yourText')} <span className="muted small">— {t('yourTextHint')}</span>
-          <textarea rows={4} value={text} maxLength={600} onChange={(e) => setText(e.target.value)} />
+          <textarea data-typing-sound rows={4} value={text} maxLength={600} onChange={(e) => setText(e.target.value)} />
         </label>
         <button className="btn primary" type="submit" disabled={busy || !text.trim()}>{busy ? t('translating') : t('translate')}</button>
         <p className="muted small">{t('mineNote')}</p>
@@ -94,6 +94,7 @@ export function MinePage() {
                 <span className="muted small">{p.source}</span>
                 <input
                   lang="ko"
+                  data-typing-sound
                   value={p.ko}
                   maxLength={120}
                   onChange={(e) => setPairs(pairs.map((q, j) => (j === i ? { ...q, ko: e.target.value } : q)))}

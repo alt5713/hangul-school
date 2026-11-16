@@ -175,7 +175,7 @@ export function MyTextPage() {
         <form className="card form wide" onSubmit={(e) => { e.preventDefault(); prepare(text); }}>
           <label>
             {L('Korean text', '한국어 글')} <span className="muted small">— {L(`up to 12 sentences, ${120} characters each`, '문장 12개까지, 문장당 120자까지')}</span>
-            <textarea rows={6} lang="ko" spellCheck={false} autoComplete="off" value={text} maxLength={1500} onChange={(e) => setText(e.target.value)} />
+            <textarea data-typing-sound rows={6} lang="ko" spellCheck={false} autoComplete="off" value={text} maxLength={1500} onChange={(e) => setText(e.target.value)} />
           </label>
           <p className="row">
             <button className="btn primary" type="submit" disabled={!text.trim()}>{L('Get ready', '시작 준비')}</button>
@@ -271,7 +271,7 @@ export function MyTextPage() {
               {!submitted ? (
                 <>
                   <span className="row"><button className="btn ghost sm" onClick={() => void say(s)} aria-label={`${L('Play sentence', '문장 듣기')} ${i + 1}`}>🔊 {i + 1}</button></span>
-                  <input lang="ko" spellCheck={false} autoComplete="off" autoCapitalize="off" value={answers[i] ?? ''} onChange={(e) => setAnswers(answers.map((a, j) => (j === i ? e.target.value : a)))} aria-label={`${L('Answer', '답')} ${i + 1}`} />
+                  <input data-typing-sound lang="ko" spellCheck={false} autoComplete="off" autoCapitalize="off" value={answers[i] ?? ''} onChange={(e) => setAnswers(answers.map((a, j) => (j === i ? e.target.value : a)))} aria-label={`${L('Answer', '답')} ${i + 1}`} />
                 </>
               ) : (
                 <>

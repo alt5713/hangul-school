@@ -246,6 +246,7 @@ export function HangulRain({ unit }: { unit: Unit }) {
           }
         }}
         placeholder=""
+        data-typing-sound
         data-testid="rain-input"
         autoComplete="off"
         autoCorrect="off"
