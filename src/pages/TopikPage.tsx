@@ -63,7 +63,7 @@ function Count({ text, range }: { text: string; range?: [number, number] }) {
   );
 }
 
-const fieldProps = { spellCheck: false, autoComplete: 'off', autoCorrect: 'off', autoCapitalize: 'off', lang: 'ko' } as const;
+const fieldProps = { 'data-typing-sound': true, spellCheck: false, autoComplete: 'off', autoCorrect: 'off', autoCapitalize: 'off', lang: 'ko' } as const;
 
 export function TopikPage() {
   const [stage, setStage] = useState<'menu' | 'keys' | 'exam' | 'result'>('menu');

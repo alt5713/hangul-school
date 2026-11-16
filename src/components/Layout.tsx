@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { TRIAL_EVENT, clearTrialNotice, endTrial, getTrialNotice, isTrialActive } from '../lib/trial';
 import { useLang } from '../lib/i18n';
+import { ensureAudio, getSound, playTypingSound, updateSound } from '../lib/sound';
 
 const LINKS = [
   { to: '/', k: 'navHome' },
@@ -17,6 +18,21 @@ const LINKS = [
   { to: '/class', k: 'navClass' },
   { to: '/syllabus', k: 'navSyllabus' },
 ] as const;
+
+function SoundToggle() {
+  const { lang } = useLang();
+  const [on, setOn] = useState(() => getSound().on);
+  const label = lang === 'ko' ? (on ? '타자 소리 끄기' : '타자 소리 켜기') : on ? 'Turn typing sound off' : 'Turn typing sound on';
+  return (
+    <button type="button" className="sound-toggle" aria-pressed={on} aria-label={label} title={label}
+      onClick={() => { const n = !on; updateSound({ on: n }); setOn(n); if (n) { ensureAudio(); playTypingSound('key'); } }}>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor" />
+        {on ? <><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M18.5 5.5a9 9 0 0 1 0 13" /></> : <><path d="m16 9 5 6" /><path d="m21 9-5 6" /></>}
+      </svg>
+    </button>
+  );
+}
 
 export function Layout({ route, children }: { route: string; children: ReactNode }) {
   const { t, lang, setLang } = useLang();
@@ -37,12 +53,15 @@ export function Layout({ route, children }: { route: string; children: ReactNode
       <header className="sr-header">
         <div className="sr-header-row">
           <a className="sr-brand" href="#/">★ {t('brand')} <span className="sr-sub">{t('sub')}</span></a>
+          <div className="sr-header-tools">
+          <SoundToggle />
           <div className="sr-lang" role="group" aria-label="Language / 언어">
             {(['en', 'ko'] as const).map((l) => (
               <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}>
                 {l.toUpperCase()}
               </button>
             ))}
+          </div>
           </div>
         </div>
         {trial && (

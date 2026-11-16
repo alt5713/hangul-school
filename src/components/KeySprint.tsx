@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { playTypingSound } from '../lib/sound';
 import { vowelSound, type Unit } from '../data/curriculum';
 import { newJamo, sprintJamo } from '../data/gamePools';
 import { award, loadGame, sprintXp, weakness, type AwardResult, type Mastery } from '../lib/game';
@@ -99,6 +100,7 @@ export function KeySprint({ unit }: { unit: Unit }) {
       if (!want) return;
       const ok = m[1].toLowerCase() === want.key && e.shiftKey === want.shift;
       const mm = (s.mastery[s.target] ??= { ok: 0, miss: 0, ms: 0 });
+      playTypingSound(ok ? 'key' : 'error');
       if (ok) {
         const dt = Math.min(performance.now() - s.since, 5000);
         mm.ok++; mm.ms += dt;

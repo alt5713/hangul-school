@@ -293,6 +293,6 @@ table.syllabus td.wrap { white-space: normal; min-width: 220px; }
 .p-break .p-syl { white-space: nowrap; padding: 0 2px; border-radius: 6px; }
 .p-break .p-syl.now { background: var(--accent); color: var(--on-accent); }
 .p-break .p-sep { color: var(--muted); }
-.practice { position: relative; }
-.sound-toggle { position: absolute; top: 0; right: 0; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+.sr-header-tools { display: flex; align-items: center; gap: 8px; }
+.sound-toggle { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 36px; height: 36px; background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
 .sound-toggle[aria-pressed='true'] { color: var(--accent); }

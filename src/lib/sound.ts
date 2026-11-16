@@ -137,3 +137,39 @@ export function playTypingSound(kind: SoundKind) {
     /* stay silent */
   }
 }
+
+let lastKeyAt = 0;
+let installed = false;
+const isTypingField = (t: EventTarget | null) => t instanceof Element && !!t.closest('[data-typing-sound]');
+
+/** One document-level listener for every typing field marked data-typing-sound (steps, rain, TOPIK, My Text, ...).
+ *  keydown plays the sound (once per physical key, none for held repeats); a text insertion with no keydown just before it
+ *  (some mobile keyboards) plays here instead. Call once at startup. */
+export function installTypingSound() {
+  if (installed || typeof document === 'undefined') return;
+  installed = true;
+  document.addEventListener('pointerdown', () => ensureAudio(), { capture: true, passive: true });
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (!isTypingField(e.target)) return;
+      ensureAudio();
+      lastKeyAt = Date.now();
+      const kind = kindForKey(e);
+      if (kind) playTypingSound(kind);
+    },
+    true
+  );
+  document.addEventListener(
+    'input',
+    (e) => {
+      if (!isTypingField(e.target)) return;
+      const t = (e as InputEvent).inputType ?? '';
+      if (!t.startsWith('insert') || t === 'insertFromPaste' || t === 'insertFromDrop') return;
+      if (Date.now() - lastKeyAt < 100) return; // its keydown already made the sound
+      ensureAudio();
+      playTypingSound('key');
+    },
+    true
+  );
+}
