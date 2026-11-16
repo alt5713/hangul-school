@@ -8,6 +8,7 @@ import { loadAssembly, saveResult, type Result } from '../lib/storage';
 import { useLang } from '../lib/i18n';
 import { Keyboard } from './Keyboard';
 import { KeystrokeFX, type KeystrokeFXHandle } from './KeystrokeFX';
+import { ensureAudio, getSound, kindForKey, playTypingSound, updateSound } from '../lib/sound';
 
 interface Props {
   lesson: PracticeSet;
@@ -40,6 +41,9 @@ export function Practice({ lesson, showRoman, showAssembly = loadAssembly(), sho
   const inputRef = useRef<HTMLInputElement>(null);
   const fxRef = useRef<KeystrokeFXHandle>(null);
   const targetRef = useRef<HTMLDivElement>(null);
+  const [soundOn, setSoundOn] = useState(() => getSound().on);
+  // One sound per physical key: keydown plays it; a change with no preceding keydown (some mobile keyboards) plays it here.
+  const keySounded = useRef(false);
 
   const item = lesson.items[idx];
   const effJamo = useMemo(() => currentJamo(raw, consumed.current, item.text), [raw, item.text, idx]);
@@ -63,7 +67,27 @@ export function Practice({ lesson, showRoman, showAssembly = loadAssembly(), sho
 
   const elapsed = start ? Math.max(0, (now || Date.now()) - start) : 0;
 
+  function toggleSound() {
+    const on = !soundOn;
+    updateSound({ on });
+    setSoundOn(on);
+    if (on) {
+      ensureAudio();
+      playTypingSound('key');
+    }
+  }
+
+  function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    ensureAudio();
+    keySounded.current = true; // a keydown always precedes its own input; held-key repeats make input but no sound
+    const kind = kindForKey({ key: e.key, repeat: e.repeat, ctrlKey: e.ctrlKey, metaKey: e.metaKey, altKey: e.altKey });
+    if (kind) playTypingSound(kind);
+  }
+
   function handleChange(nextRaw: string) {
+    const typedNew = disassemble(nextRaw).length > disassemble(raw).length;
+    if (!keySounded.current && typedNew) playTypingSound('key');
+    keySounded.current = false;
     if (start === null) {
       setStart(Date.now());
       setNow(Date.now());
@@ -87,7 +111,10 @@ export function Practice({ lesson, showRoman, showAssembly = loadAssembly(), sho
     }
     lastMatched.current = p.isError ? lastMatched.current : p.matched;
     setComboShown(combo.current);
-    if (p.isError && !wasError.current) errors.current += 1;
+    if (p.isError && !wasError.current) {
+      errors.current += 1;
+      playTypingSound('error');
+    }
     wasError.current = p.isError;
     setRaw(nextRaw);
 
@@ -126,8 +153,15 @@ export function Practice({ lesson, showRoman, showAssembly = loadAssembly(), sho
   const cur = Math.min(typedChars.length, chars.length - 1);
 
   return (
-    <div className="practice">
+    <div className="practice" onPointerDown={() => ensureAudio()}>
       <KeystrokeFX ref={fxRef} />
+      <button type="button" className="sound-toggle" aria-pressed={soundOn} onClick={toggleSound}
+        aria-label={lang === 'ko' ? '타자 소리' : 'Typing sound'} title={lang === 'ko' ? (soundOn ? '소리 끄기' : '소리 켜기') : (soundOn ? 'Sound off' : 'Sound on')}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor" />
+          {soundOn ? <><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M18.5 5.5a9 9 0 0 1 0 13" /></> : <><path d="m16 9 5 6" /><path d="m21 9-5 6" /></>}
+        </svg>
+      </button>
       <div className="p-stats" aria-live="off">
         <span>{t('itemOf')} <b>{idx + 1}</b>/{lesson.items.length}</span>
         <span>{t('speed')} <b>{liveSpeed}</b></span>
@@ -171,6 +205,7 @@ export function Practice({ lesson, showRoman, showAssembly = loadAssembly(), sho
         lang="ko"
         value={raw}
         onChange={(e) => handleChange(e.target.value)}
+        onKeyDown={onKeyDown}
         placeholder=""
         data-testid="p-input"
         autoComplete="off"
