@@ -1,7 +1,29 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { loadLang, saveLang } from './storage';
+import { JA } from './i18n.ja';
+import { ZH } from './i18n.zh';
 
-export type Lang = 'en' | 'ko';
+export { LANGS, HTML_LANG, detectLang, type Lang } from './lang';
+import { HTML_LANG, type Lang } from './lang';
+
+/** Japanese / Simplified Chinese text, looked up by the English source string. Missing entries fall back to English. */
+const TABLES: Record<'ja' | 'zh', Record<string, string>> = { ja: JA, zh: ZH };
+
+/** Inline pair helper: ko -> ko, en -> en, ja/zh -> table by English text (English if missing). */
+export function tr(lang: Lang, en: string, ko: string): string {
+  if (lang === 'ko') return ko;
+  if (lang === 'en') return en;
+  return TABLES[lang][en] ?? en;
+}
+/** Like tr() for strings with {name} placeholders; the placeholder text is the table key. */
+export function trf(lang: Lang, en: string, ko: string, vars: Record<string, string | number>): string {
+  return tr(lang, en, ko).replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
+}
+/** Data pair ({en, ko}, optionally ja/zh) in the UI language. */
+export function loc(b: { en: string; ko: string; ja?: string; zh?: string }, lang: Lang): string {
+  if (lang === 'ja' || lang === 'zh') return b[lang] ?? TABLES[lang][b.en] ?? b.en;
+  return b[lang];
+}
 
 const DICT = {
   brand: { en: 'STARROAD', ko: '스타로드' },
@@ -130,14 +152,14 @@ const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: Key) 
 export function LangProvider({ children }: { children: ReactNode }) {
   const [lang, setL] = useState<Lang>(loadLang);
   useEffect(() => {
-    document.documentElement.lang = lang;
+    document.documentElement.lang = loc(HTML_LANG, lang);
   }, [lang]);
   const setLang = (l: Lang) => {
     setL(l);
     saveLang(l);
-    document.documentElement.lang = l;
+    document.documentElement.lang = HTML_LANG[l];
   };
-  return <Ctx.Provider value={{ lang, setLang, t: (k) => DICT[k][lang] }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ lang, setLang, t: (k) => (lang === 'ja' || lang === 'zh' ? TABLES[lang][DICT[k].en] ?? DICT[k].en : loc(DICT[k], lang)) }}>{children}</Ctx.Provider>;
 }
 
 export const useLang = () => useContext(Ctx);

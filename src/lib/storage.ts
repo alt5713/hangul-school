@@ -1,3 +1,4 @@
+import { detectLang, type Lang } from './lang';
 import { reportStorage } from './health';
 
 /** All data is kept on the learner's device (localStorage). No account or server is needed. */
@@ -51,8 +52,11 @@ export function clearResults() {
 }
 export const loadProfile = () => read<Profile>(K_PROFILE, { name: '', classCode: '' });
 export const saveProfile = (p: Profile) => write(K_PROFILE, p);
-export const loadLang = () => read<'en' | 'ko'>(K_LANG, navigator.language?.startsWith('ko') ? 'ko' : 'en');
-export const saveLang = (l: 'en' | 'ko') => write(K_LANG, l);
+export const loadLang = (): Lang => {
+  const v = read<string>(K_LANG, '');
+  return v === 'en' || v === 'ko' || v === 'ja' || v === 'zh' ? v : detectLang(navigator.languages?.length ? navigator.languages : [navigator.language]);
+};
+export const saveLang = (l: Lang) => write(K_LANG, l);
 export const loadRoman = () => read<boolean>(K_ROMAN, true);
 export const saveRoman = (v: boolean) => write(K_ROMAN, v);
 /** Show the jamo assembly (ㅊ + ㅐ + ㄱ = 책) under practice targets. Default on. */

@@ -3,7 +3,7 @@ import type { Unit } from '../data/curriculum';
 import { rainPool } from '../data/gamePools';
 import { award, rainXp, type AwardResult, type Mastery } from '../lib/game';
 import { disassemble } from '../lib/jamo';
-import { useLang } from '../lib/i18n';
+import { useLang, tr } from '../lib/i18n';
 import { FIELD_H, GAUGE, LANES, ROUND_WORDS, intervalFor, pickLane, pickWord, speedFor, stepDrops, type Drop } from '../lib/rain';
 import { romanize } from '../lib/romanize';
 import { accuracy, jamoComplete, matchJamo, tailText } from '../lib/score';
@@ -15,7 +15,7 @@ import { GameResult } from './GameResult';
  */
 export function HangulRain({ unit }: { unit: Unit }) {
   const { lang } = useLang();
-  const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
+  const L = (en: string, ko: string) => tr(lang, en, ko);
   const pool = useMemo(() => rainPool(unit), [unit]);
 
   const [phase, setPhase] = useState<'ready' | 'play' | 'done'>('ready');

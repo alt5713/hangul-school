@@ -6,12 +6,12 @@ import { HangulRain } from '../components/HangulRain';
 import { Keyboard } from '../components/Keyboard';
 import { KeySprint } from '../components/KeySprint';
 import { BADGES, heatMap, loadGame, weakJamo } from '../lib/game';
-import { useLang } from '../lib/i18n';
+import { useLang, tr, loc } from '../lib/i18n';
 import { isUnlocked, loadProgress, resumeTarget } from '../lib/progress';
 
 export function GamesPage() {
   const { lang } = useLang();
-  const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
+  const L = (en: string, ko: string) => tr(lang, en, ko);
   const p = loadProgress();
   const open = UNITS.filter((u) => isUnlocked(p, u));
   const [unitId, setUnitId] = useState(() => resumeTarget(p).unit.id);
@@ -39,7 +39,7 @@ export function GamesPage() {
           <span className="muted small">{L('Play with the letters and words up to…', '여기까지 배운 글자와 단어로 하기…')}</span>
           <select value={unit.id} onChange={(e) => setUnitId(e.target.value)} style={{ padding: 12, font: 'inherit', background: 'var(--panel2)', color: 'var(--text)', border: '1px solid var(--line)', borderRadius: 10 }}>
             {open.map((u) => (
-              <option key={u.id} value={u.id}>{L('Unit', '유닛')} {u.no} · {u.title[lang]}</option>
+              <option key={u.id} value={u.id}>{L('Unit', '유닛')} {u.no} · {loc(u.title, lang)}</option>
             ))}
           </select>
         </label>
@@ -96,8 +96,8 @@ export function GamesPage() {
           return (
             <li key={b.id} className={`badge-card ${got ? 'is-got' : ''}`}>
               <span className="badge-ico" aria-hidden="true">{got ? b.icon : '🔒'}</span>
-              <b>{b.title[lang]}</b>
-              <span className="muted small">{b.desc[lang]}</span>
+              <b>{loc(b.title, lang)}</b>
+              <span className="muted small">{loc(b.desc, lang)}</span>
             </li>
           );
         })}
@@ -108,7 +108,7 @@ export function GamesPage() {
 
 export function GamePlayPage({ mode, unitId }: { mode: string; unitId: string }) {
   const { lang } = useLang();
-  const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
+  const L = (en: string, ko: string) => tr(lang, en, ko);
   const unit = getUnit(unitId);
   const back = <p className="sr-crumb"><a href="#/games">← {L('Games', '게임')}</a></p>;
   if (!unit || (mode !== 'keys' && mode !== 'rain')) return <>{back}<p>{L('Game not found.', '게임을 찾을 수 없어요.')}</p></>;
@@ -116,7 +116,7 @@ export function GamePlayPage({ mode, unitId }: { mode: string; unitId: string })
   return (
     <>
       {back}
-      <p className="kicker">{L('UNIT', '유닛')} {unit.no} · {unit.title[lang]}</p>
+      <p className="kicker">{L('UNIT', '유닛')} {unit.no} · {loc(unit.title, lang)}</p>
       <h1>{mode === 'keys' ? `⌨️ ${L('Key Sprint', '키 사냥')}` : `🌧️ ${L('Hangul Rain', '한글 비')}`}</h1>
       {mode === 'keys' ? <KeySprint key={unit.id} unit={unit} /> : <HangulRain key={unit.id} unit={unit} />}
     </>

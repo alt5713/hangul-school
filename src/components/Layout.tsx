@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { TRIAL_EVENT, clearTrialNotice, endTrial, getTrialNotice, isTrialActive } from '../lib/trial';
-import { useLang } from '../lib/i18n';
+import { LANGS, tr, useLang } from '../lib/i18n';
 import { ensureAudio, getSound, playTypingSound, updateSound } from '../lib/sound';
 
 const LINKS = [
@@ -22,7 +22,7 @@ const LINKS = [
 function SoundToggle() {
   const { lang } = useLang();
   const [on, setOn] = useState(() => getSound().on);
-  const label = lang === 'ko' ? (on ? '타자 소리 끄기' : '타자 소리 켜기') : on ? 'Turn typing sound off' : 'Turn typing sound on';
+  const label = on ? tr(lang, 'Turn typing sound off', '타자 소리 끄기') : tr(lang, 'Turn typing sound on', '타자 소리 켜기');
   return (
     <button type="button" className="sound-toggle" aria-pressed={on} aria-label={label} title={label}
       onClick={() => { const n = !on; updateSound({ on: n }); setOn(n); if (n) { ensureAudio(); playTypingSound('key'); } }}>
@@ -44,7 +44,7 @@ export function Layout({ route, children }: { route: string; children: ReactNode
   }, []);
   const trial = isTrialActive();
   const notice = getTrialNotice();
-  const ko = lang === 'ko';
+  const L = (en: string, ko: string) => tr(lang, en, ko);
   const section = '/' + (route.split('/')[1] ?? '');
   const current = section === '/unit' ? '/course' : section;
   return (
@@ -56,7 +56,7 @@ export function Layout({ route, children }: { route: string; children: ReactNode
           <div className="sr-header-tools">
           <SoundToggle />
           <div className="sr-lang" role="group" aria-label="Language / 언어">
-            {(['en', 'ko'] as const).map((l) => (
+            {LANGS.map((l) => (
               <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}>
                 {l.toUpperCase()}
               </button>
@@ -66,16 +66,16 @@ export function Layout({ route, children }: { route: string; children: ReactNode
         </div>
         {trial && (
           <div className="sr-trial" role="status">
-            <span>{ko ? '체험 모드: 모든 유닛이 열려 있어요' : 'Trial mode: all units are open'}</span>
-            <button type="button" onClick={endTrial}>{ko ? '체험 끄기' : 'Turn off'}</button>
+            <span>{L('Trial mode: all units are open', '체험 모드: 모든 유닛이 열려 있어요')}</span>
+            <button type="button" onClick={endTrial}>{L('Turn off', '체험 끄기')}</button>
           </div>
         )}
         {!trial && notice && (
           <div className="sr-trial" role="status">
             <span>{notice === 'expired'
-              ? (ko ? '이 체험 링크는 기간이 끝났어요.' : 'This trial link has expired.')
-              : (ko ? '체험 코드가 올바르지 않아요.' : 'That trial code is not valid.')}</span>
-            <button type="button" onClick={clearTrialNotice}>{ko ? '닫기' : 'Dismiss'}</button>
+              ? L('This trial link has expired.', '이 체험 링크는 기간이 끝났어요.')
+              : L('That trial code is not valid.', '체험 코드가 올바르지 않아요.')}</span>
+            <button type="button" onClick={clearTrialNotice}>{L('Dismiss', '닫기')}</button>
           </div>
         )}
         <nav className="sr-nav" aria-label="Main">
@@ -91,7 +91,7 @@ export function Layout({ route, children }: { route: string; children: ReactNode
       <main id="main">{children}</main>
       <footer className="sr-footer">
         <p className="sr-notice">★ {t('brand')} {t('sub')}</p>
-        <p className="sr-copy">{t('footer')} · <a href="#/privacy">{lang === 'ko' ? '개인정보 안내(초안)' : 'Privacy (draft)'}</a></p>
+        <p className="sr-copy">{t('footer')} · <a href="#/privacy">{L('Privacy (draft)', '개인정보 안내(초안)')}</a></p>
       </footer>
     </>
   );

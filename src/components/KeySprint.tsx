@@ -4,7 +4,7 @@ import { vowelSound, type Unit } from '../data/curriculum';
 import { newJamo, sprintJamo } from '../data/gamePools';
 import { award, loadGame, sprintXp, weakness, type AwardResult, type Mastery } from '../lib/game';
 import { JAMO_NAMES, keyForJamo } from '../lib/jamo';
-import { useLang } from '../lib/i18n';
+import { useLang, tr } from '../lib/i18n';
 import { pickWeighted } from '../lib/rain';
 import { accuracy } from '../lib/score';
 import { GameResult } from './GameResult';
@@ -18,7 +18,7 @@ const DURATION = 60;
  */
 export function KeySprint({ unit }: { unit: Unit }) {
   const { lang } = useLang();
-  const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
+  const L = (en: string, ko: string) => tr(lang, en, ko);
   const pool = useMemo(() => sprintJamo(unit), [unit]);
   const fresh = useMemo(() => newJamo(unit), [unit]);
 

@@ -5,7 +5,7 @@ import { assemblyToShow, disassemble, formatSyllable } from '../lib/jamo';
 import { romanize } from '../lib/romanize';
 import { accuracy, currentJamo, jamoComplete, matchJamo, speed, stars, tailText } from '../lib/score';
 import { loadAssembly, saveResult, type Result } from '../lib/storage';
-import { useLang } from '../lib/i18n';
+import { useLang, loc } from '../lib/i18n';
 import { Keyboard } from './Keyboard';
 import { KeystrokeFX, type KeystrokeFXHandle } from './KeystrokeFX';
 import { playTypingSound } from '../lib/sound';
@@ -182,7 +182,7 @@ export function Practice({ lesson, showRoman, showAssembly = loadAssembly(), sho
         autoCorrect="off"
         autoCapitalize="off"
         spellCheck={false}
-        aria-label={`${lesson.title[lang]} ${idx + 1}: ${item.text}`}
+        aria-label={`${loc(lesson.title, lang)} ${idx + 1}: ${item.text}`}
         aria-invalid={progress.isError}
         aria-describedby="ime-tip"
       />

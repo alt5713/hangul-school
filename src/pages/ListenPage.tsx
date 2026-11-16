@@ -9,7 +9,7 @@ import { speak } from '../lib/speak';
 import { EXAMPLE_SEGMENTS, MAX_BYTES, MAX_SECONDS, SttError, decodeAudio, toLines, transcribeKorean, type Progress, type Segment } from '../lib/stt';
 import { loadRoman, loadSets, saveSets, type Result } from '../lib/storage';
 import { TARGET_LANGS, TranslateError, translateFromKorean } from '../lib/translate';
-import { useLang } from '../lib/i18n';
+import { useLang, tr, loc } from '../lib/i18n';
 
 type Line = Segment & { tr?: string };
 const K_LANG = 'hs.listenlang.v1';
@@ -24,7 +24,7 @@ function loadTarget() {
 
 export function ListenPage() {
   const { lang } = useLang();
-  const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
+  const L = (en: string, ko: string) => tr(lang, en, ko);
 
   const [target, setTarget] = useState(loadTarget);
   const [blob, setBlob] = useState<Blob | null>(null);
@@ -191,7 +191,7 @@ export function ListenPage() {
             <p className="stars">{'★'.repeat(result.r.stars)}{'☆'.repeat(3 - result.r.stars)}</p>
             <p>{L('Speed', '속도')}: <b>{result.r.speed}</b> WPM · <b>{cpm(result.r.jamo ?? 0, result.r.seconds)}</b> {L('keystrokes/min', '타/분')} · {L('Accuracy', '정확도')}: <b>{result.r.accuracy}%</b> · {L('Time', '시간')}: <b>{result.r.seconds}s</b> · {L('Combo', '콤보')}: <b>{result.r.maxCombo ?? 0}</b></p>
             <p className={result.a.leveledUp ? 'ok-text levelup' : 'muted'} role="status">
-              +{result.a.gained} XP · Lv {result.a.after.level} {LEVEL_TITLES[result.a.after.level - 1][lang]}
+              +{result.a.gained} XP · Lv {result.a.after.level} {loc(LEVEL_TITLES[result.a.after.level - 1], lang)}
               {result.a.leveledUp && ` — ${L('Level up!', '레벨 업!')}`}
               {result.a.streak > 1 && ` · 🔥 ${result.a.streak}${L(' days', '일 연속')}`}
             </p>

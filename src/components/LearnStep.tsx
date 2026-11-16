@@ -2,7 +2,7 @@ import { type Unit, vowelSound } from '../data/curriculum';
 import { JAMO_NAMES, compose } from '../lib/jamo';
 import { romanize } from '../lib/romanize';
 import { speak } from '../lib/speak';
-import { useLang } from '../lib/i18n';
+import { useLang, tr, loc } from '../lib/i18n';
 
 const SOUND: Record<string, string> = {
   ㄱ: 'g / k', ㄴ: 'n', ㄷ: 'd / t', ㄹ: 'r / l', ㅁ: 'm', ㅂ: 'b / p', ㅅ: 's', ㅇ: 'silent · ng', ㅈ: 'j', ㅊ: 'ch',
@@ -13,7 +13,7 @@ const SOUND: Record<string, string> = {
 
 export function LearnStep({ unit }: { unit: Unit }) {
   const { lang } = useLang();
-  const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
+  const L = (en: string, ko: string) => tr(lang, en, ko);
   const chart = unit.chart;
 
   return (
@@ -21,7 +21,7 @@ export function LearnStep({ unit }: { unit: Unit }) {
       {unit.notes && (
         <section className="card cta">
           <h2>{L('Key points', '핵심 정리')}</h2>
-          <ul className="notes">{unit.notes.map((n, i) => <li key={i}>{n[lang]}</li>)}</ul>
+          <ul className="notes">{unit.notes.map((n, i) => <li key={i}>{loc(n, lang)}</li>)}</ul>
         </section>
       )}
 

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import type { Item } from '../data/curriculum';
 import { romanize } from '../lib/romanize';
 import { speak } from '../lib/speak';
-import { useLang } from '../lib/i18n';
+import { useLang, tr } from '../lib/i18n';
 
 type QType = 'read' | 'pick' | 'meaning' | 'listen';
 interface Q {
@@ -36,7 +36,7 @@ function build(pool: Item[], level: number, n = 8): Q[] {
 
 export function Quiz({ pool, level, onDone }: { pool: Item[]; level: number; onDone: (pct: number, seconds: number) => void }) {
   const { lang } = useLang();
-  const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
+  const L = (en: string, ko: string) => tr(lang, en, ko);
   const [round, setRound] = useState(0);
   const qs = useMemo(() => build(pool, level), [pool, level, round]);
   const [i, setI] = useState(0);

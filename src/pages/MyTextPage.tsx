@@ -9,7 +9,7 @@ import { cpm } from '../lib/score';
 import { hasLocalKoVoice, speak } from '../lib/speak';
 import { MAX_SECONDS, SttError, decodeAudio, transcribeKorean, type Progress } from '../lib/stt';
 import { loadRoman, loadSets, saveSets, type Result } from '../lib/storage';
-import { useLang } from '../lib/i18n';
+import { useLang, tr, loc } from '../lib/i18n';
 
 type View = 'home' | 'type' | 'listen' | 'dictation' | 'speak' | 'weak';
 const RATES = [0.6, 0.85, 1.1] as const;
@@ -27,7 +27,7 @@ function DiffView({ d }: { d: Diff }) {
 
 export function MyTextPage() {
   const { lang } = useLang();
-  const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
+  const L = (en: string, ko: string) => tr(lang, en, ko);
   const [text, setText] = useState('');
   const [sentences, setSentences] = useState<string[] | null>(null);
   const [example, setExample] = useState(false);
@@ -216,7 +216,7 @@ export function MyTextPage() {
             <h2>{L('Done!', '완료!')}</h2>
             <p className="stars">{'★'.repeat(result.r.stars)}{'☆'.repeat(3 - result.r.stars)}</p>
             <p>{L('Speed', '속도')}: <b>{result.r.speed}</b> WPM · <b>{cpm(result.r.jamo ?? 0, result.r.seconds)}</b> {L('keystrokes/min', '타/분')} · {L('Accuracy', '정확도')}: <b>{result.r.accuracy}%</b> · {L('Time', '시간')}: <b>{result.r.seconds}s</b></p>
-            <p className={result.a.leveledUp ? 'ok-text levelup' : 'muted'} role="status">+{result.a.gained} XP · Lv {result.a.after.level} {LEVEL_TITLES[result.a.after.level - 1][lang]}</p>
+            <p className={result.a.leveledUp ? 'ok-text levelup' : 'muted'} role="status">+{result.a.gained} XP · Lv {result.a.after.level} {loc(LEVEL_TITLES[result.a.after.level - 1], lang)}</p>
             <p className="row">
               <button className="btn primary" onClick={() => { setView('listen'); setResult(null); }}>{L('Next: Listen', '다음: 듣기')} →</button>
               <button className="btn ghost" onClick={() => setResult(null)}>{L('Again', '다시')}</button>

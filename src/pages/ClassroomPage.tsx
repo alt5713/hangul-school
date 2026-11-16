@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { backendConfigured } from '../lib/backend';
 import * as api from '../lib/classApi';
-import { useLang } from '../lib/i18n';
+import { useLang, tr, loc } from '../lib/i18n';
 import { LEVEL_TITLES } from '../lib/level';
 import { classAverage, inactive, rank, rosterToCsv, weekKey, type Member, type RankMode } from '../lib/ranking';
 
@@ -18,7 +18,7 @@ const DEMO: Row[] = [
 
 export function ClassroomPage() {
   const { lang } = useLang();
-  const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
+  const L = (en: string, ko: string) => tr(lang, en, ko);
   const configured = backendConfigured();
 
   return (
@@ -56,7 +56,7 @@ function NotConfigured({ L }: { L: (en: string, ko: string) => string }) {
 
 function Live() {
   const { lang } = useLang();
-  const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
+  const L = (en: string, ko: string) => tr(lang, en, ko);
   const [user, setUser] = useState<api.User | null | undefined>(undefined);
   const [classes, setClasses] = useState<api.ClassInfo[]>([]);
   const [active, setActive] = useState(api.getActiveClass());
@@ -241,7 +241,7 @@ function Board({ rows, L, viewerIsTeacher, selfUid }: { rows: Row[]; L: (en: str
               <tr key={m.uid} aria-current={m.uid === selfUid ? 'true' : undefined}>
                 <td>{r}</td>
                 <td>{m.nickname}{m.uid === selfUid && ` (${L('me', '나')})`}{m.hidden && ` · ${L('hidden', '숨김')}`}</td>
-                <td>Lv {m.level} {LEVEL_TITLES[Math.min(m.level, 10) - 1]?.[lang]}</td>
+                <td>Lv {m.level} {(LEVEL_TITLES[Math.min(m.level, 10) - 1] ? loc(LEVEL_TITLES[Math.min(m.level, 10) - 1], lang) : '')}</td>
                 <td>{m.weekKey === wk ? m.weeklyXp : 0}</td><td>{m.bestSpeed}</td><td>{m.avgAccuracy}%</td><td>{m.rounds}</td>
                 {viewerIsTeacher && <td>{idle.includes(m.uid) ? L('inactive 7d+', '7일 이상 쉼') : '✓'}</td>}
               </tr>

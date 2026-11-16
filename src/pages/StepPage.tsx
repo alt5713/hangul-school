@@ -7,25 +7,25 @@ import { Quiz } from '../components/Quiz';
 import { isUnlocked, loadProgress, markStep } from '../lib/progress';
 import { loadAssembly, loadRoman, saveAssembly, saveResult, saveRoman } from '../lib/storage';
 import { stars } from '../lib/score';
-import { useLang } from '../lib/i18n';
+import { useLang, tr, loc, trf } from '../lib/i18n';
 
 export function StepPage({ unitId, step }: { unitId: string; step: StepId }) {
   const { lang, t } = useLang();
-  const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
+  const L = (en: string, ko: string) => tr(lang, en, ko);
   const [roman, setRoman] = useState(loadRoman);
   const [assembly, setAssembly] = useState(loadAssembly);
   const [, setTick] = useState(0);
   const unit = getUnit(unitId);
   if (!unit || !stepsOf(unit).includes(step)) return <p><a href="#/course">← {L('Course', '코스')}</a></p>;
   if (!isUnlocked(loadProgress(), unit))
-    return <p>🔒 {L('This unit is locked.', '아직 열리지 않은 유닛이에요.')} <a href={`#/unit/${unit.id}`}>{unit.title[lang]}</a></p>;
+    return <p>🔒 {L('This unit is locked.', '아직 열리지 않은 유닛이에요.')} <a href={`#/unit/${unit.id}`}>{loc(unit.title, lang)}</a></p>;
 
   const steps = stepsOf(unit);
   const idx = steps.indexOf(step);
   const nextId = steps[idx + 1];
   const nextUnit = UNITS[unit.no];
   const nextHref = nextId ? `#/unit/${unit.id}/${nextId}` : nextUnit ? `#/unit/${nextUnit.id}` : '#/course';
-  const nextLabel = nextId ? `${stepTitle(unit, nextId)[lang]} →` : nextUnit ? `${L('Next unit', '다음 유닛')}: ${nextUnit.title[lang]} →` : `${L('Course', '코스')} →`;
+  const nextLabel = nextId ? `${loc(stepTitle(unit, nextId), lang)} →` : nextUnit ? `${L('Next unit', '다음 유닛')}: ${loc(nextUnit.title, lang)} →` : `${L('Course', '코스')} →`;
   const nextLink = <a className="btn primary" href={nextHref}>{nextLabel}</a>;
   const mark = (score: number, pass: boolean) => {
     markStep(unit.id, step, score, pass);
@@ -72,7 +72,7 @@ export function StepPage({ unitId, step }: { unitId: string; step: StepId }) {
             {t('showAssembly')}
           </label>
         )}
-        {isTest && <p className="card small">{L(`No keyboard or romanization in the test. You need ${PASS_TEST}% accuracy.`, `테스트에는 화면 키보드와 로마자가 없어요. 정확도 ${PASS_TEST}% 이상이면 통과예요.`)}</p>}
+        {isTest && <p className="card small">{trf(lang, 'No keyboard or romanization in the test. You need {pct}% accuracy.', '테스트에는 화면 키보드와 로마자가 없어요. 정확도 {pct}% 이상이면 통과예요.', { pct: PASS_TEST })}</p>}
         <PracticeRunner
           key={step}
           set={set}
@@ -89,9 +89,9 @@ export function StepPage({ unitId, step }: { unitId: string; step: StepId }) {
 
   return (
     <>
-      <p className="sr-crumb"><a href={`#/unit/${unit.id}`}>← {L('Unit', '유닛')} {unit.no}: {unit.title[lang]}</a></p>
+      <p className="sr-crumb"><a href={`#/unit/${unit.id}`}>← {L('Unit', '유닛')} {unit.no}: {loc(unit.title, lang)}</a></p>
       <p className="kicker">{L('STEP', '단계')} {idx + 1}/{steps.length}</p>
-      <h1>{title[lang]}</h1>
+      <h1>{loc(title, lang)}</h1>
       {body}
     </>
   );
@@ -105,7 +105,7 @@ function QuizStep({ unitLevel, pool, onDone, next }: { unitLevel: number; pool: 
       <Quiz pool={pool} level={unitLevel} onDone={(pct, s) => { setLast(pct); onDone(pct, s); }} />
       {last !== null && (
         <p className="row" style={{ justifyContent: 'center' }}>
-          {last >= PASS_QUIZ ? next : <span className="err">{lang === 'ko' ? `${PASS_QUIZ}% 이상이면 통과예요.` : `${PASS_QUIZ}% needed to pass.`}</span>}
+          {last >= PASS_QUIZ ? next : <span className="err">{trf(lang, '{pct}% needed to pass.', '{pct}% 이상이면 통과예요.', { pct: PASS_QUIZ })}</span>}
         </p>
       )}
     </>

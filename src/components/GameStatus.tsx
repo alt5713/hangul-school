@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { GOALS, currentStreak, loadGame, localDay, setGoal } from '../lib/game';
-import { useLang } from '../lib/i18n';
+import { useLang, tr } from '../lib/i18n';
 
 /** Game daily goal and goal streak (the level itself is LevelCard). `editable` lets the learner change the daily goal. */
 export function GameStatus({ editable = false }: { editable?: boolean }) {
   const { lang } = useLang();
-  const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
+  const L = (en: string, ko: string) => tr(lang, en, ko);
   const [, setTick] = useState(0);
   const s = loadGame();
   const today = localDay();

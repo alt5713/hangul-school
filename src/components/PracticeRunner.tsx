@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { PracticeSet } from '../data/curriculum';
 import type { Result } from '../lib/storage';
-import { useLang } from '../lib/i18n';
+import { useLang, tr, loc, trf } from '../lib/i18n';
 import { awardResult, type Award } from '../lib/award';
 import { reportRound } from '../lib/classApi';
 import { LEVEL_TITLES } from '../lib/level';
@@ -22,7 +22,7 @@ interface Props {
 
 export function PracticeRunner({ set, showRoman, showAssembly, showKeyboard, passAcc, onResult, next }: Props) {
   const { t, lang } = useLang();
-  const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
+  const L = (en: string, ko: string) => tr(lang, en, ko);
   const [result, setResult] = useState<Result | null>(null);
   const [round, setRound] = useState(0);
   const [award, setAward] = useState<Award | null>(null);
@@ -38,7 +38,7 @@ export function PracticeRunner({ set, showRoman, showAssembly, showKeyboard, pas
         <p>{t('speed')}: <b>{result.speed}</b> WPM · <b>{cpm(result.jamo ?? 0, result.seconds)}</b> {L('keystrokes/min', '타/분')} · {t('accuracy')}: <b>{result.accuracy}%</b> · {t('time')}: <b>{result.seconds}s</b> · {t('combo')}: <b>{result.maxCombo ?? 0}</b></p>
         {award && (
           <p className={award.leveledUp ? 'ok-text levelup' : 'muted'} role="status">
-            +{award.gained} XP · Lv {award.after.level} {LEVEL_TITLES[award.after.level - 1][lang]}
+            +{award.gained} XP · Lv {award.after.level} {loc(LEVEL_TITLES[award.after.level - 1], lang)}
             {award.leveledUp && ` — ${L('Level up!', '레벨 업!')}`}
             {award.newBest && ` · ${L('New best speed!', '최고 속도 갱신!')}`}
             {award.streak > 1 && ` · 🔥 ${award.streak}${L(' days', '일 연속')}`}
@@ -51,7 +51,7 @@ export function PracticeRunner({ set, showRoman, showAssembly, showKeyboard, pas
         )}
         {passAcc !== undefined && (
           <p className={passed ? 'ok-text' : 'err'}>
-            {passed ? L(`Passed (${passAcc}% needed). Next unit unlocked.`, `통과 (기준 ${passAcc}%). 다음 유닛이 열렸어요.`) : L(`You need ${passAcc}% accuracy to pass. Slow down and try again.`, `통과하려면 정확도 ${passAcc}%가 필요해요. 천천히 다시 해 봐요.`)}
+            {passed ? trf(lang, 'Passed ({pct}% needed). Next unit unlocked.', '통과 (기준 {pct}%). 다음 유닛이 열렸어요.', { pct: passAcc }) : trf(lang, 'You need {pct}% accuracy to pass. Slow down and try again.', '통과하려면 정확도 {pct}%가 필요해요. 천천히 다시 해 봐요.', { pct: passAcc })}
           </p>
         )}
         <p className="row">

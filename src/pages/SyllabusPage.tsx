@@ -1,9 +1,9 @@
 import { LEVELS, PASS_QUIZ, PASS_TEST, UNITS, estMinutes, stepTitle, stepsOf } from '../data/curriculum';
-import { useLang } from '../lib/i18n';
+import { useLang, tr, loc } from '../lib/i18n';
 
 export function SyllabusPage() {
   const { lang } = useLang();
-  const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
+  const L = (en: string, ko: string) => tr(lang, en, ko);
   const total = UNITS.reduce((s, u) => s + estMinutes(u), 0);
   return (
     <>
@@ -20,7 +20,7 @@ export function SyllabusPage() {
       <section className="card">
         <h2>{L('How each unit works', '유닛 진행 방식')}</h2>
         <p className="muted small">
-          {stepsOf(UNITS[1]).map((s) => stepTitle(UNITS[1], s)[lang]).join(' → ')}
+          {stepsOf(UNITS[1]).map((s) => loc(stepTitle(UNITS[1], s), lang)).join(' → ')}
         </p>
         <p className="muted small">
           {L(`Quiz pass mark ${PASS_QUIZ}%. Unit test (no keyboard hints, no romanization) pass mark ${PASS_TEST}% — passing unlocks the next unit. Instructors can unlock all units under My Class.`, `퀴즈 통과 기준 ${PASS_QUIZ}%. 확인 테스트(화면 키보드·로마자 없음) 통과 기준 ${PASS_TEST}%, 통과하면 다음 유닛이 열려요. "내 수업"에서 전체 유닛을 열 수 있어요.`)}
@@ -29,7 +29,7 @@ export function SyllabusPage() {
 
       {LEVELS.map((lv) => (
         <section key={lv.n} style={{ marginTop: 20 }}>
-          <h2>Level {lv.n} · {lv.title[lang]}</h2>
+          <h2>Level {lv.n} · {loc(lv.title, lang)}</h2>
           <div className="table-wrap">
             <table className="syllabus">
               <thead>
@@ -40,7 +40,7 @@ export function SyllabusPage() {
                   <tr key={u.id}>
                     <td>{u.no}</td>
                     <td lang="ko"><b>{u.title.ko}</b><br /><span className="muted small">{u.title.en}</span></td>
-                    <td className="wrap">{u.goal[lang]}{u.letters?.length ? <><br /><span lang="ko" className="muted small">{u.letters.join(' ')}</span></> : null}</td>
+                    <td className="wrap">{loc(u.goal, lang)}{u.letters?.length ? <><br /><span lang="ko" className="muted small">{u.letters.join(' ')}</span></> : null}</td>
                     <td>{u.words.length + (u.syl ? u.syl.replace(/\s/g, '').length : 0)}</td>
                     <td>≈{estMinutes(u)}′</td>
                   </tr>
