@@ -1,5 +1,5 @@
 import { dayKey, levelInfo, nextStreak, xpFor } from './level';
-import { loadGame, saveGame, type Result } from './storage';
+import { loadGame, resultCpm, saveGame, type Result } from './storage';
 
 export interface Award {
   gained: number;
@@ -15,9 +15,13 @@ export function awardResult(r: Result, today = dayKey(new Date())): Award {
   const g = loadGame();
   const gained = xpFor(r.jamo ?? 0, r.accuracy, r.maxCombo ?? 0);
   const before = levelInfo(g.xp);
-  const newBest = r.accuracy >= 85 && r.speed > g.bestSpeed;
+  const c = resultCpm(r);
+  const newBest = r.accuracy >= 85 && c > (g.bestCpm ?? g.bestSpeed * 5);
   g.xp += gained;
-  if (newBest) g.bestSpeed = r.speed;
+  if (newBest) {
+    g.bestCpm = c;
+    g.bestSpeed = Math.max(g.bestSpeed, r.speed);
+  }
   g.streak = nextStreak(g.streak, today);
   saveGame(g);
   const after = levelInfo(g.xp);

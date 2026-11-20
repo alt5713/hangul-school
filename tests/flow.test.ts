@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { UNITS, itemsFor, stepsOf } from '../src/data/curriculum';
+import { STAGES, stageItems } from '../src/data/stages';
+import { TEXT_SETS } from '../src/data/texts';
+import { disassemble, keyForJamo } from '../src/lib/jamo';
 import { currentJamo, isComplete, jamoComplete, tailText } from '../src/lib/score';
 import { reportStorage, storageHasFailed } from '../src/lib/health';
 
@@ -12,7 +14,7 @@ let broken = false;
     mem[k] = v;
   },
 };
-const { markStep, isUnlocked, isUnitComplete, nextStep, loadProgress, resumeTarget } = await import('../src/lib/progress');
+const { markStage, isStageOpen, currentStage, loadDrill } = await import('../src/lib/drill');
 
 beforeEach(() => {
   for (const k of Object.keys(mem)) delete mem[k];
@@ -20,62 +22,55 @@ beforeEach(() => {
   reportStorage(true);
 });
 
-describe('course flow', () => {
-  it('every unit has Learn first and Unit test last, with typing steps non-empty', () => {
-    for (const u of UNITS) {
-      const s = stepsOf(u);
-      expect(s[0]).toBe('learn');
-      expect(s[s.length - 1]).toBe('test');
-      expect(s.indexOf('quiz')).toBeLessThan(s.indexOf('test'));
-      for (const st of s) if (['keys', 'syl', 'words', 'test'].includes(st)) expect(itemsFor(u, st).length).toBeGreaterThan(0);
-      if (u.level === 1) expect(s[1]).toBe('build');
+describe('practice flow', () => {
+  it('every drill and text item can be typed on a 2-set keyboard and completes when typed exactly', () => {
+    const items = [...STAGES.flatMap((s) => stageItems(s)), ...TEXT_SETS.flatMap((t) => t.items)];
+    for (const it of items) {
+      for (const j of disassemble(it.text)) expect(j === ' ' || keyForJamo(j) !== null, `${it.text} ${j}`).toBe(true);
+      expect(isComplete(it.text, it.text)).toBe(true);
+      expect(jamoComplete(currentJamo(it.text, 0, it.text), it.text)).toBe(true);
     }
   });
 
-  it('typing the target text exactly completes every item (headless input)', () => {
-    for (const u of UNITS)
-      for (const st of stepsOf(u))
-        for (const it of itemsFor(u, st)) expect(isComplete(it.text, it.text)).toBe(true);
-  });
-
-  it('walking all steps of all 23 units in order unlocks each next unit', () => {
-    let p = loadProgress();
-    for (const u of UNITS) {
-      expect(isUnlocked(p, u)).toBe(true);
-      expect(resumeTarget(p).unit.id).toBe(u.id);
-      for (const st of stepsOf(u)) {
-        expect(nextStep(p, u)).toBe(st);
-        p = markStep(u.id, st, 100, true);
-      }
-      expect(isUnitComplete(p, u)).toBe(true);
+  it('passing all 16 stages in order opens each next one; then nothing is left', () => {
+    for (const s of STAGES) {
+      expect(isStageOpen(loadDrill(), s)).toBe(true);
+      expect(currentStage(loadDrill())?.id).toBe(s.id);
+      markStage(s, s.minCpm, s.minAcc);
     }
-    expect(UNITS).toHaveLength(23);
+    expect(currentStage(loadDrill())).toBeNull();
   });
 
-  it('a failed unit test or quiz does not unlock the next unit', () => {
-    const [a, b] = UNITS;
-    for (const st of stepsOf(a).slice(0, -1)) markStep(a.id, st, 100, true);
-    const p = markStep(a.id, 'test', 60, false);
-    expect(isUnlocked(p, b)).toBe(false);
-    expect(nextStep(p, a)).toBe('test');
+  it('a round below either mark does not open the next stage', () => {
+    const [a, b] = STAGES;
+    markStage(a, a.minCpm - 1, 100);
+    expect(isStageOpen(loadDrill(), b)).toBe(false);
+    markStage(a, 300, a.minAcc - 0.1);
+    expect(isStageOpen(loadDrill(), b)).toBe(false);
   });
 });
 
 describe('error paths', () => {
   it('flags storage failure without throwing, and recovers', () => {
     broken = true;
-    expect(() => markStep(UNITS[0].id, 'learn', 100, true)).not.toThrow();
+    expect(() => markStage(STAGES[0], 50, 95)).not.toThrow();
     expect(storageHasFailed()).toBe(true);
     broken = false;
-    markStep(UNITS[0].id, 'learn', 100, true);
+    markStage(STAGES[0], 50, 95);
     expect(storageHasFailed()).toBe(false);
   });
 
   it('corrupt saved progress falls back to empty', () => {
-    mem['hs.progress.v1'] = '{not json';
-    expect(loadProgress()).toEqual({});
-    mem['hs.progress.v1'] = '[1,2]';
-    expect(loadProgress()).toEqual({});
+    mem['hs.drill.v1'] = '{not json';
+    expect(loadDrill()).toEqual({});
+    mem['hs.drill.v1'] = '[1,2]';
+    expect(loadDrill()).toEqual({});
+  });
+
+  it('old course progress left in the browser is ignored', () => {
+    mem['hs.progress.v1'] = JSON.stringify({ u01: { test: { score: 90, pass: true, date: '' } } });
+    expect(currentStage(loadDrill())?.id).toBe(STAGES[0].id);
+    expect(mem['hs.progress.v1']).toBeDefined();
   });
 });
 

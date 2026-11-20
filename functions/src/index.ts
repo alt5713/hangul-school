@@ -13,6 +13,8 @@ import {
  *   classes/{classId}                 { name, ownerUid, code, createdAt, memberCount }
  *   classCodes/{code}                 { classId }                       server-only
  *   classes/{classId}/members/{uid}   { uid, nickname, hidden, ...MemberStats, lastActive, lastSubmitMs, joinedAt }
+ *                                     MemberStats gained lastCpm, lastAccuracy, bestCpm, lastMode, stageId, stageNo,
+ *                                     fingerKeys, fingerMiss on 2026-11-20 (added only; old documents lack them).
  *   userClasses/{uid}                 { classIds: string[] }            read by the user
  *   joinAttempts/{uid}                { windowStart, fails }            server-only (wrong-code rate limit)
  * No email or other personal data is stored on class documents.
@@ -117,10 +119,12 @@ export const submitRound = onCall(async (req) => {
     const prev: MemberStats = {
       xp: d.xp, level: d.level, bestSpeed: d.bestSpeed, avgAccuracy: d.avgAccuracy,
       rounds: d.rounds, weeklyXp: d.weeklyXp, weekKey: d.weekKey, dailyXp: d.dailyXp, dayKey: d.dayKey,
+      lastCpm: d.lastCpm, lastAccuracy: d.lastAccuracy, bestCpm: d.bestCpm, lastMode: d.lastMode,
+      stageId: d.stageId, stageNo: d.stageNo, fingerKeys: d.fingerKeys, fingerMiss: d.fingerMiss,
     };
-    const { next, gained, leveledUp } = applyRound(prev, check.round, new Date(nowMs));
+    const { next, gained, leveledUp, passed } = applyRound(prev, check.round, new Date(nowMs));
     tx.update(memberRef, { ...next, lastActive: Timestamp.fromMillis(nowMs), lastSubmitMs: nowMs });
-    return { gained, leveledUp, level: next.level, xp: next.xp, weeklyXp: next.weeklyXp };
+    return { gained, leveledUp, level: next.level, xp: next.xp, weeklyXp: next.weeklyXp, cpm: check.round.cpm, stageNo: next.stageNo, passed };
   });
 });
 

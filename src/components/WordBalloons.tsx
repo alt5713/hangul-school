@@ -1,22 +1,19 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Unit } from '../data/curriculum';
-import { rainPool } from '../data/gamePools';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Item } from '../data/types';
 import { award, rainXp, type AwardResult, type Mastery } from '../lib/game';
 import { disassemble } from '../lib/jamo';
-import { useLang, tr } from '../lib/i18n';
+import { useLang, tr, trf } from '../lib/i18n';
 import { FIELD_H, GAUGE, LANES, ROUND_WORDS, intervalFor, pickLane, pickWord, speedFor, stepDrops, type Drop } from '../lib/rain';
-import { romanize } from '../lib/romanize';
 import { accuracy, jamoComplete, matchJamo, tailText } from '../lib/score';
 import { GameResult } from './GameResult';
 
 /**
- * Hangul Rain: words fall, type them to catch them. Words come only from the units learned so far.
- * Typos never cost anything - only a word that reaches the ground drains the water gauge.
+ * Word Balloons: words float up from the bottom; type a word to catch its balloon before it reaches the top.
+ * Typos never cost anything - only a balloon that flies away is lost.
  */
-export function HangulRain({ unit }: { unit: Unit }) {
+export function WordBalloons({ pool, bestKey }: { pool: Item[]; bestKey: string }) {
   const { lang } = useLang();
   const L = (en: string, ko: string) => tr(lang, en, ko);
-  const pool = useMemo(() => rainPool(unit), [unit]);
 
   const [phase, setPhase] = useState<'ready' | 'play' | 'done'>('ready');
   const [drops, setDrops] = useState<Drop[]>([]);
@@ -26,7 +23,7 @@ export function HangulRain({ unit }: { unit: Unit }) {
   const [raw, setRaw] = useState('');
   const consumed = useRef(0);
   const [, setTick] = useState(0);
-  const [hints, setHints] = useState(unit.level === 1);
+  const [hints, setHints] = useState(true);
   const [out, setOut] = useState<{ res: AwardResult; cleared: number; fallen: number; typos: number; missed: string[]; flawless: boolean } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -50,12 +47,12 @@ export function HangulRain({ unit }: { unit: Unit }) {
     const res = award({
       xp: rainXp(s.cleared, acc),
       mastery: s.mastery,
-      best: { key: `rain:${unit.id}`, score: s.cleared, acc },
+      best: { key: bestKey, score: s.cleared, acc },
       run: { perfect: flawless && s.typos === 0, flawless },
     });
     setOut({ res, cleared: s.cleared, fallen: s.fallen, typos: s.typos, missed: s.missed, flawless });
     setPhase('done');
-  }, [unit.id]);
+  }, [bestKey]);
 
   function start() {
     st.current = {
@@ -74,7 +71,7 @@ export function HangulRain({ unit }: { unit: Unit }) {
     if (phase !== 'play') return;
     let raf = 0;
     let last = performance.now();
-    let since = intervalFor(0) - 700; // first word arrives quickly
+    let since = intervalFor(0) - 700;
     const frame = (now: number) => {
       const s = st.current;
       if (s.finished) return;
@@ -86,7 +83,7 @@ export function HangulRain({ unit }: { unit: Unit }) {
         const word = pickWord(pool, ds.map((d) => d.text));
         const lane = pickLane(ds);
         if (word && lane !== null) {
-          ds = [...ds, { id: s.nextId++, text: word.text, en: word.en, roman: word.roman ?? romanize(word.text), lane, y: -28 }];
+          ds = [...ds, { id: s.nextId++, text: word.text, en: word.en, lane, y: -28 }];
           s.spawned++;
           since = 0;
         }
@@ -113,7 +110,6 @@ export function HangulRain({ unit }: { unit: Unit }) {
     return () => cancelAnimationFrame(raf);
   }, [phase, pool, finish]);
 
-  /** Drop what was typed so far (Enter, or after a hit) without touching the field, so the IME is not disturbed. */
   function clearInput(nextRaw = raw) {
     st.current.wasError = false;
     consumed.current = disassemble(nextRaw).length;
@@ -122,7 +118,7 @@ export function HangulRain({ unit }: { unit: Unit }) {
   function onChange(nextRaw: string) {
     const s = st.current;
     const all = disassemble(nextRaw);
-    if (all.length < consumed.current) consumed.current = all.length; // backspaced into earlier text
+    if (all.length < consumed.current) consumed.current = all.length;
     setRaw(nextRaw);
     const eff = all.slice(consumed.current);
     if (!eff.some((j) => j !== ' ')) {
@@ -144,7 +140,6 @@ export function HangulRain({ unit }: { unit: Unit }) {
     if (!prefixOk && !s.wasError) {
       s.typos++;
       s.wasError = true;
-      // Blame the next expected letter of the closest word.
       let best: { j: string | null; m: number } = { j: null, m: -1 };
       for (const d of s.drops) {
         const p = matchJamo(eff, disassemble(d.text));
@@ -156,19 +151,18 @@ export function HangulRain({ unit }: { unit: Unit }) {
     }
   }
 
-  const back = '#/games';
   if (phase === 'done' && out)
     return (
       <GameResult
-        title={out.flawless ? L('Clear sky!', '맑은 하늘!') : out.cleared >= ROUND_WORDS / 2 ? L('Nice round!', '좋은 판이었어요!') : L('Keep going!', '조금만 더!')}
+        title={out.flawless ? L('Every balloon caught!', '풍선을 모두 잡았어요!') : out.cleared >= ROUND_WORDS / 2 ? L('Nice round!', '좋은 판이었어요!') : L('Keep going!', '조금만 더!')}
         stats={[
-          [L('Words caught', '잡은 단어'), `${out.cleared}/${ROUND_WORDS}`],
-          [L('Missed', '놓친 단어'), out.fallen],
+          [L('Words caught', '잡은 낱말'), `${out.cleared}/${ROUND_WORDS}`],
+          [L('Flew away', '놓친 낱말'), out.fallen],
           [L('Typos', '오타'), out.typos],
         ]}
         res={out.res}
         onRetry={start}
-        backHref={back}
+        backHref="#/games"
         extra={
           out.missed.length > 0 && (
             <p className="muted" lang="ko">{L('Review: ', '복습: ')}<b>{[...new Set(out.missed)].join(' · ')}</b></p>
@@ -181,20 +175,16 @@ export function HangulRain({ unit }: { unit: Unit }) {
     return (
       <section className="card">
         <p className="lead">
-          {L(
-            `Words fall from the sky. Type a word to catch it before it hits the ground. ${ROUND_WORDS} words per round. Typos are free; only a missed word costs a drop of water.`,
-            `하늘에서 단어가 떨어져요. 땅에 닿기 전에 입력해서 잡으세요. 한 판에 ${ROUND_WORDS}단어. 오타는 괜찮고, 놓친 단어만 물방울이 줄어요.`
-          )}
+          {trf(lang,
+            'Word balloons float up from the bottom. Type a word to catch its balloon before it reaches the top. {n} words per round. Typos are free; you have {g} spare balloons.',
+            '아래에서 낱말 풍선이 떠올라요. 위에 닿기 전에 낱말을 쳐서 잡으세요. 한 판에 {n}낱말. 오타는 괜찮고, 여분 풍선은 {g}개예요.', { n: ROUND_WORDS, g: GAUGE })}
         </p>
-        <p className="muted small">
-          {L(`Words come only from units 1–${unit.no} (${pool.length} words).`, `유닛 1–${unit.no}에서 배운 단어만 나와요 (${pool.length}단어).`)}{' '}
-          {L('Switch your computer to Korean input first. Press Enter to clear the box.', '먼저 컴퓨터 입력을 한국어로 바꿔요. Enter를 누르면 입력창이 지워져요.')}
-        </p>
+        <p className="muted small">{L('Switch your computer to Korean input first. Press Enter to clear the box.', '먼저 컴퓨터 입력을 한국어로 바꿔요. Enter를 누르면 입력창이 지워져요.')}</p>
         <label className="check">
           <input type="checkbox" checked={hints} onChange={(e) => setHints(e.target.checked)} />
-          {L('Show romanization and meaning', '로마자와 뜻 보기')}
+          {L('Show the English meaning', '영어 뜻 보기')}
         </label>
-        <p><button className="btn primary" onClick={start}>{L('Start', '시작')}</button></p>
+        <p><button className="btn primary" onClick={start} data-testid="game-start">{L('Start', '시작')}</button></p>
       </section>
     );
 
@@ -204,56 +194,55 @@ export function HangulRain({ unit }: { unit: Unit }) {
   return (
     <div className="practice">
       <div className="p-stats" aria-live="off">
-        <span>{L('Caught', '잡은 단어')} <b>{cleared}</b>/{ROUND_WORDS}</span>
-        <span>{L('Water', '물')} <b className="gauge">{'💧'.repeat(Math.max(0, gauge))}{'·'.repeat(Math.max(0, GAUGE - gauge))}</b></span>
+        <span>{L('Caught', '잡은 낱말')} <b>{cleared}</b>/{ROUND_WORDS}</span>
+        <span>{L('Spare balloons', '여분 풍선')} <b className="gauge">{'🎈'.repeat(Math.max(0, gauge))}{'·'.repeat(Math.max(0, GAUGE - gauge))}</b></span>
       </div>
-      <div className="rain-field" style={{ height: FIELD_H }} aria-hidden="true">
+      <div className="sky-field" style={{ height: FIELD_H }} aria-hidden="true">
+        <div className="sky-top" />
         {drops.map((d) => {
           const match = typedJamo.length > 0 && !matchJamo(typedJamo, disassemble(d.text)).isError;
           return (
-            <div key={d.id} className={`drop ${match ? 'is-active' : ''}`} style={{ left: `${LANES[d.lane]}%`, top: d.y }}>
-              <span className="drop-w" lang="ko">
+            <div key={d.id} className={`balloon ${match ? 'is-active' : ''}`} style={{ left: `${LANES[d.lane]}%`, bottom: d.y }}>
+              <span className="balloon-w" lang="ko">
                 {Array.from(d.text).map((c, i) => {
                   const t = match ? typed[i] : undefined;
                   const cls = t === undefined ? '' : t === c ? 'ok' : i === typed.length - 1 ? 'cur' : 'bad';
                   return <span key={i} className={`ch ${cls}`}>{c}</span>;
                 })}
               </span>
-              {hints && (
-                <span className="drop-h">{d.roman}{d.en ? ` · ${d.en}` : ''}</span>
-              )}
+              {hints && d.en && <span className="balloon-h">{d.en}</span>}
+              <span className="balloon-string" />
             </div>
           );
         })}
-        <div className="rain-ground" />
       </div>
       <div className="p-field">
         <div className="p-echo" aria-hidden="true" lang="ko">
-          {tailText(raw, consumed.current) || <span className="p-ph">{L('Type the falling word…', '떨어지는 단어를 입력…')}</span>}
+          {value || <span className="p-ph">{L('Type a floating word…', '떠오르는 낱말을 입력…')}</span>}
           <span className="p-caret" />
         </div>
-      <input
-        ref={inputRef}
-        className="p-input"
-        lang="ko"
-        value={raw}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            clearInput();
-            setTick((t) => t + 1); // re-render so the echo clears
-          }
-        }}
-        placeholder=""
-        data-typing-sound
-        data-testid="rain-input"
-        autoComplete="off"
-        autoCorrect="off"
-        autoCapitalize="off"
-        spellCheck={false}
-        aria-label={L('Type the falling word', '떨어지는 단어 입력')}
-      />
+        <input
+          ref={inputRef}
+          className="p-input"
+          lang="ko"
+          value={raw}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              clearInput();
+              setTick((t) => t + 1);
+            }
+          }}
+          placeholder=""
+          data-typing-sound
+          data-testid="balloon-input"
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          aria-label={L('Type a floating word', '떠오르는 낱말 입력')}
+        />
       </div>
     </div>
   );

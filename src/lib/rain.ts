@@ -1,5 +1,6 @@
-/** Pure logic for Hangul Rain and Key Sprint so it can be tested without a browser. */
-import type { Item } from '../data/curriculum';
+/** Pure logic for Word Balloons and Key Sprint so it can be tested without a browser. `y` is the distance travelled
+ *  from the start edge (balloons rise from the bottom). */
+import type { Item } from '../data/types';
 
 export const ROUND_WORDS = 15;
 export const GAUGE = 5;
@@ -10,7 +11,6 @@ export interface Drop {
   id: number;
   text: string;
   en?: string;
-  roman?: string;
   lane: number;
   y: number;
 }
