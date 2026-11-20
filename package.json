@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "STARROAD Hangul School - learn to read and type Hangul with K-pop themed lessons, for schools and language academies.",
+  "description": "STARROAD Hangul School - Korean (2-set) typing practice for language institutes: key positions, words, sentences, games, teacher classes.",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
