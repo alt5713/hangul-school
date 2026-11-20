@@ -1,0 +1,3 @@
+practice: 코스·글자·듣기·번역·TOPIK·내 글 삭제(@huggingface/transformers 제거), 손가락 표·자리 16단계·직접 쓴 낱말/짧은 글/긴 글·손가락 안내 키보드·자리 연습/글 연습/내 기록/첫 화면
+확인: npm test 99 통과, npx tsc --noEmit 통과, npm run build 통과
+commit: a318f28 (practice·games·classroom 코드가 서로 의존해 한 커밋)
