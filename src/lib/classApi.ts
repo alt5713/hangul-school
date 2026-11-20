@@ -114,6 +114,9 @@ export function fingerPayload(keys: KeyStats) {
   return { fingerKeys, fingerMiss };
 }
 
+/** Round length to 0.01 s (from the client's own speed), so the server's recomputed speed matches the screen. */
+export const roundSeconds = (r: Result) => Math.max(3, r.cpm && r.jamo ? Math.round((r.jamo * 6000) / r.cpm) / 100 : r.seconds);
+
 /** Best-effort: send a finished round to the active class. Never throws; returns what happened. */
 export async function reportRound(r: Result, extra: { stageId?: string; keys?: KeyStats } = {}): Promise<'sent' | 'skipped' | 'failed'> {
   const classId = getActiveClass();
@@ -123,7 +126,7 @@ export async function reportRound(r: Result, extra: { stageId?: string; keys?: K
     if (!auth.currentUser) return 'skipped';
     await call('submitRound', {
       classId, lessonId: r.lessonId, accuracy: r.accuracy, jamo: r.jamo,
-      maxCombo: r.maxCombo ?? 0, seconds: Math.max(3, r.seconds),
+      maxCombo: r.maxCombo ?? 0, seconds: roundSeconds(r),
       mode: r.mode, ...(extra.stageId ? { stageId: extra.stageId } : {}), ...(extra.keys ? fingerPayload(extra.keys) : {}),
     });
     return 'sent';

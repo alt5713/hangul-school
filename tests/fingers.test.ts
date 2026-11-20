@@ -35,3 +35,14 @@ describe('finger map', () => {
     expect(fingerPayload(keys)).toEqual({ fingerKeys: { L2: 8, R2: 6 }, fingerMiss: { L2: 1, R2: 2 } });
   });
 });
+
+describe('round length sent to the class', async () => {
+  const { roundSeconds } = await import('../src/lib/classApi');
+  const srv = await import('../functions/src/logic');
+  it('lets the server recompute the same speed the learner saw', () => {
+    for (const [jamo, cpm] of [[24, 295.1], [80, 160], [300, 412.7], [5, 100]]) {
+      const r = srv.validateRound({ lessonId: 'drill/h1', accuracy: 95, jamo, maxCombo: 0, seconds: roundSeconds({ lessonId: '', date: '', speed: 0, accuracy: 95, stars: 3, seconds: 9, jamo, cpm }) });
+      expect(r.ok && Math.abs(r.round.cpm - cpm)).toBeLessThanOrEqual(0.15);
+    }
+  });
+});

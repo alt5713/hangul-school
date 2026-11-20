@@ -71,6 +71,7 @@ export function DrillPage({ id }: { id: string }) {
   const L = (en: string, ko: string) => tr(lang, en, ko);
   const stage = getStage(id);
   const [started, setStarted] = useState(false);
+  const [, setDone] = useState(0);
   const back = <p className="sr-crumb"><a href="#/drill">← {L('All stages', '자리 연습 목록')}</a></p>;
   if (!stage) return <>{back}<p>{L('Stage not found.', '단계를 찾을 수 없어요.')}</p></>;
   if (!isStageOpen(loadDrill(), stage))
@@ -105,7 +106,7 @@ export function DrillPage({ id }: { id: string }) {
           preview={stage.words ? 2 : 6}
           pass={stage}
           stageId={stage.id}
-          onResult={(r) => markStage(stage, r.cpm ?? 0, r.accuracy)}
+          onResult={(r) => { markStage(stage, r.cpm ?? 0, r.accuracy); setDone((n) => n + 1); }}
           next={nxt ? <a className="btn primary" href={`#/drill/${nxt.id}`} data-testid="next-stage">{L('Next stage', '다음 단계')} → {nxt.no}. {loc(nxt.title, lang)}</a> : <a className="btn primary" href="#/practice">{L('Go to word practice', '낱말 연습으로')} →</a>}
         />
       )}

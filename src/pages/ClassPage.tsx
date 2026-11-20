@@ -24,7 +24,7 @@ const DEMO: Row[] = [
   uid: `demo${i}`, nickname: n as string, xp: xp as number, level: level as number, bestSpeed: bestSpeed as number,
   avgAccuracy: avgAccuracy as number, rounds: rounds as number, weeklyXp: weeklyXp as number, weekKey: weekKey(new Date()), hidden: false,
   stageNo: stageNo as number, stageId: STAGES[(stageNo as number) - 1].id, lastCpm: lastCpm as number, lastAccuracy: lastAccuracy as number,
-  bestCpm: Math.round((bestSpeed as number) * 50) / 10, lastActiveMs: Date.now() - (daysAgo as number) * DAY,
+  bestCpm: Math.max(lastCpm as number, Math.round((bestSpeed as number) * 50) / 10), lastActiveMs: Date.now() - (daysAgo as number) * DAY,
   fingerKeys: { L5: 80, L4: 90, L3: 100, L2: 160, R2: 150, R3: 90, R4: 80, R5: 40 },
   fingerMiss: { L5: 4 + i * 3, L4: 3 + i, L3: 2, L2: 5, R2: 4, R3: 2 + i, R4: 6 - i, R5: 3 + i },
 }));
