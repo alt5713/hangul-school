@@ -1,0 +1,3 @@
+plan: docs/overhaul/plan_1120.md(정보 구조·손가락 표·자리 16단계와 통과 기준·글 출처·기록 정의·반 필드 추가·무료/Pro 제안·지울 것/남길 것) + product_rules_proposal_1120.md
+확인: 코드 변경 없음(문서만), 지울 기능의 도입 커밋을 git log로 확인해 표에 적음
+commit: (이 신호와 같은 커밋)
