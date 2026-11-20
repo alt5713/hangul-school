@@ -84,6 +84,7 @@ export function DrillPage({ id }: { id: string }) {
       {back}
       <StageBar stage={stage} />
       <h1 lang="ko">{loc(stage.title, lang)}</h1>
+      {stage.review.length > 0 && <p className="sr-badge review-label" data-testid="review-label">↺ {L('Includes review of earlier stages', '앞 단계 복습 포함')}</p>}
       {!started ? (
         <section className="card intro" data-testid="stage-intro">
           <p className="lead" style={{ marginBottom: 8 }}>{loc(stage.tip, lang)}</p>

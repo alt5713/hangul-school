@@ -87,7 +87,7 @@ const DEFS: Def[] = [
   { id: 'a1', group: 'all', keys: [], review: [...HOME, ...TOP, ...BOTTOM, ...SHIFT], count: 40, minAcc: 90, minCpm: 60,
     title: { en: 'Every key', ko: '모든 자리' },
     tip: { en: 'All 33 letters mixed. Return to F and J after each reach.', ko: '33개 글자를 섞었어요. 뻗은 뒤에는 F와 J로 돌아와요.' } },
-  { id: 'a2', group: 'all', keys: [], minAcc: 90, minCpm: 60,
+  { id: 'a2', group: 'all', keys: [], review: [], minAcc: 90, minCpm: 60,
     title: { en: 'Keys into words', ko: '자리에서 낱말로' },
     tip: { en: 'Short words that use every row. Next up: word practice.', ko: '모든 줄을 쓰는 짧은 낱말이에요. 다음은 낱말 연습이에요.' },
     words: ['나무', '하늘', '학교', '친구', '사과', '우유', '바다', '노래', '의자', '꽃', '빵', '예쁘다'].map((text) => ({ text })) },

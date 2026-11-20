@@ -346,5 +346,6 @@ export const ZH: Record<string, string> = {
   "Level 5": "等级5",
   "Reach typing level 5.": "达到打字等级5。",
   "Pass every home-row stage.": "通过所有基准键位关卡。",
-  "Pass all key-position stages.": "通过所有键位练习关卡。"
+  "Pass all key-position stages.": "通过所有键位练习关卡。",
+  "Includes review of earlier stages": "包含前面关卡的复习"
 };

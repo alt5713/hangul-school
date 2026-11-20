@@ -23,6 +23,7 @@
 - `Practice`/`PracticeRunner`: 정확도를 "틀린 구간 수" → **틀리게 친 자모 수** 기준으로(지시 정의), 키별 맞음/틀림 수집(손가락 통계), 다음 항목 미리 보기, 결과 한 줄과 단계 통과 판정, 반 보고에 `mode`·`stageId`·손가락 수 추가.
 - `score.ts`(정의 주석), `storage.ts`(`cpm`·`mode` 필드, 옛 행 타수 재계산, CSV 열 변경), `award.ts`·`LevelCard`(최고 타수를 타/분으로), `game.ts`(배지: 유닛 → 단계, 연습 키 통계 합치기), `KeySprint`(유닛 대신 줄 단위 키, 손가락 이름), `rain.ts`(로마자 필드 삭제), `ranking.ts`(새 필드, 타수 정렬, CSV 열 추가), `classApi.ts`(손가락 묶음, 0.01초 단위 시간 전송), `Layout`(내비 6개, 비제휴 문구), `Notices`(음성 경고 삭제, 옛 경로 안내), `PrivacyPage`, `KeyboardPage`, `App.tsx`(경로), `i18n*`(필요 없는 키 정리, ja/zh 347개), `firebase.json`(마이크 끔, CSP 에서 지운 기능의 출처 삭제), `vite.config.ts`(worker 설정 삭제), `package.json`(`@huggingface/transformers` 삭제), README.
 - 서버 `functions/src/logic.ts`·`index.ts`: 선택 필드 검증, 서버 타수 재계산, 단계 통과 재판정, member 필드 **추가만**. `rules-tests/e2e.test.ts` 에 새 필드 흐름 추가. firestore.rules·indexes 변경 없음.
+- 추가 지시(2026-11-20): 앞 단계 키가 섞이는 14개 단계 제목 아래에 "↺ 앞 단계 복습 포함 / Includes review of earlier stages"(ja·zh 포함) 표시. 낱말만 쓰는 a2 는 복습 키가 데이터에만 있고 실제로는 섞이지 않아 `review: []` 로 정리해 표시하지 않음.
 - 게임: "한글 비"를 **"낱말 풍선"**으로(이름·그림·방향 변경, 벤치마크 4-1).
 
 ### 지운 파일 (기능과 이유는 plan §8)

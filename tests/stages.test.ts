@@ -59,3 +59,16 @@ describe('key-position stages', () => {
     expect(passes(s, 200, 89.9)).toBe(false);
   });
 });
+
+describe('review label', () => {
+  it('stages that mix in earlier keys say so; the first stage and the word stage do not', () => {
+    const withReview = STAGES.filter((s) => s.review.length > 0).map((s) => s.id);
+    expect(withReview).not.toContain('h1');
+    expect(withReview).not.toContain('a2');
+    expect(withReview).toHaveLength(14);
+    for (const s of STAGES.filter((x) => x.review.length > 0 && !x.words)) {
+      const items = new Set([0, 1, 2, 3].flatMap((a) => stageItems(s, a).map((i) => i.text)));
+      expect([...items].some((j) => s.review.includes(j) && !s.keys.includes(j)) || s.keys.length === 0, s.id).toBe(true);
+    }
+  });
+});

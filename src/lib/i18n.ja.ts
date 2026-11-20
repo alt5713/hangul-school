@@ -346,5 +346,6 @@ export const JA: Record<string, string> = {
   "Level 5": "レベル5",
   "Reach typing level 5.": "タイピングレベル5に到達しましょう。",
   "Pass every home-row stage.": "ホームポジションのステージにすべて合格しましょう。",
-  "Pass all key-position stages.": "キー位置練習のステージにすべて合格しましょう。"
+  "Pass all key-position stages.": "キー位置練習のステージにすべて合格しましょう。",
+  "Includes review of earlier stages": "前のステージの復習を含みます"
 };
