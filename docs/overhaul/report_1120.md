@@ -40,6 +40,7 @@
 | `npm run build` | 통과 (firebase SDK 청크 500kB 경고는 원래 있던 것, 반 화면에서만 지연 로드) |
 | `npm run test:rules` | 8개 통과 (Firestore 에뮬레이터, demo-hangul-school) |
 | `npm run test:e2e` | 1개 통과 (Auth·Functions·Firestore 에뮬레이터, 새 필드·옛 클라이언트 형식 포함) |
+| GitHub CI (이 브랜치) | 처음 두 푸시(문서만, 옛 의존성 그대로)는 `npm ci` 실패: `onnxruntime-node`(@huggingface/transformers 의 의존성)가 GPU 바이너리를 내려받다 404. 의존성을 지운 뒤 푸시부터 성공 |
 
 브라우저(Playwright, Chromium, 1280×800·390×844):
 - 샘플 모드(`vite preview`, VITE_FIREBASE_* 없음): 첫 화면 → 자리 h1(오타 1개 넣음: 24/25 = 정확도 96%, 통과) → h2~h6 통과 → 윗줄 t1 → 자리 목록 → 낱말 w1 → 짧은 글 s1 → 긴 글 l1(출처·작성일 표시 확인) → 게임 목록 → 낱말 풍선 한 판(15/15) → 키 사냥(물리 키 12개, 정확도 100%) → 내 기록 → 반 미리보기(예시 데이터) → 어학당 안내 → 자판표 → 옛 경로 `#/topik` 안내 → EN·JA 전환("Continue: stage 8" / "続きから: ステージ8").
@@ -83,4 +84,5 @@
 8. **한컴 벤치마크 원문 대조**: 허용 호스트에 support.hancom.com·hancom.com 추가 후 확인.
 9. **정리 후보**: `vercel.json`, `docs/VERCEL_DEPLOY.md`(11/11 Firebase 로 이전한 흔적, 이번엔 지우지 않음). 브라우저에 남는 옛 localStorage 키 6개(지우지 않고 읽지 않음).
 10. 실제 한글 IME·실기기·스크린리더 확인.
-11. 기존 반 데이터가 라이브에 있다면, 배포 후 강사 대시보드에서 옛 학생은 "–" 로 보이다가 다음 연습부터 채워짐을 강사에게 안내.
+11. **주의: 지금 main 도 같은 이유(`onnxruntime-node` 다운로드 404)로 CI·deploy 워크플로의 `npm ci` 가 실패할 가능성이 높음**(이 브랜치 첫 두 실행에서 측정, main 자체는 실행하지 않음). 이 PR 을 머지하면 해결됨. 머지 전에 급히 라이브를 다시 배포해야 하면 같은 문제가 남.
+12. 기존 반 데이터가 라이브에 있다면, 배포 후 강사 대시보드에서 옛 학생은 "–" 로 보이다가 다음 연습부터 채워짐을 강사에게 안내.
