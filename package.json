@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "STARROAD Hangul School - learn to read and type Hangul with K-pop themed lessons, for schools and language academies.",
+  "description": "STARROAD Hangul School - Korean (2-set) typing practice for language institutes: key positions, words, sentences, games, teacher classes.",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
@@ -13,7 +13,6 @@
     "test:e2e": "npm --prefix functions run build && firebase emulators:exec --only auth,functions,firestore --project demo-hangul-school \"vitest run --config vitest.e2e.config.ts\""
   },
   "dependencies": {
-    "@huggingface/transformers": "^3.8.1",
     "firebase": "^13.2.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

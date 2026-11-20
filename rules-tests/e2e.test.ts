@@ -39,6 +39,15 @@ describe('class flow on emulators', () => {
     await expect(s2.call('submitRound', { classId, ...round, jamo: 3000, seconds: 3 })).rejects.toThrow(/speed/i);
     await expect(g.call('submitRound', { classId, ...round })).rejects.toThrow(/Not a member/i);
 
+    // 2026-11-20 fields: a drill round with stage and finger counts; the server re-checks the pass and adds fields only.
+    const drill = { classId, lessonId: 'drill/h1', accuracy: 95, jamo: 24, maxCombo: 10, seconds: 30, mode: 'drill', stageId: 'h1', fingerKeys: { L2: 12, R2: 12 }, fingerMiss: { L2: 1 } };
+    await expect(s2.call('submitRound', { ...drill, stageId: 'nope' })).rejects.toThrow(/stageId/i);
+    expect(await s2.call('submitRound', drill)).toMatchObject({ cpm: 48, stageNo: 1, passed: true });
+    const s2row = (await getDoc(doc(t.db, 'classes', classId, 'members', s2.auth.currentUser!.uid))).data()!;
+    expect(s2row).toMatchObject({ nickname: 'Joon', lastCpm: 48, lastAccuracy: 95, bestCpm: 48, stageId: 'h1', stageNo: 1, lastMode: 'drill', fingerKeys: { L2: 12, R2: 12 }, fingerMiss: { L2: 1 }, rounds: 1 });
+    const s1row = (await getDoc(doc(t.db, 'classes', classId, 'members', s1.auth.currentUser!.uid))).data()!;
+    expect(s1row).toMatchObject({ stageNo: 0, lastCpm: 160, lastMode: '' });
+
     await s2.call('setRankVisible', { classId, visible: false });
     const visible = await getDocs(query(collection(s1.db, 'classes', classId, 'members'), where('hidden', '==', false)));
     expect(visible.docs.map((d) => d.data().nickname)).toEqual(['Mina']);

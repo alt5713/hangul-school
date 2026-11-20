@@ -1,13 +1,17 @@
 /**
- * Game layer (Key Sprint, Hangul Rain): daily goal, goal streak, badges and per-jamo mastery.
+ * Game layer (Key Sprint, Word Balloons): daily goal, goal streak, badges and per-jamo mastery.
  * Level and XP are NOT kept here: game XP is added to the one typing level in `level.ts` / `storage.ts`
  * (key hs.game.v1), so the learner sees a single level. This module keeps its own state under hs.arcade.v1.
  * Everything here is pure except load/save/award (localStorage). Rewards favour accuracy over volume.
  */
-import { UNITS, type Bi } from '../data/curriculum';
+import type { Bi } from '../data/types';
+import { STAGES } from '../data/stages';
+import { loadDrill, passedCount } from './drill';
 import { dayKey, levelInfo as typingLevel, nextStreak } from './level';
-import { isUnitComplete, loadProgress } from './progress';
 import { loadGame as loadTyping, saveGame as saveTyping } from './storage';
+
+/** Per-jamo right/wrong counts of one round. */
+export type KeyStats = Record<string, { ok: number; miss: number }>;
 
 export interface Mastery {
   ok: number;
@@ -117,8 +121,10 @@ export function heatMap(s: GameState) {
 
 /* ---------------- Badges ---------------- */
 export interface BadgeCtx {
-  /** Unit tests passed. */
-  units: number;
+  /** Key-position stages passed. */
+  stages: number;
+  /** Every home-row stage passed. */
+  homeDone: boolean;
   /** Current typing level (level.ts). */
   level: number;
 }
@@ -135,13 +141,13 @@ const sharpCount = (s: GameState) =>
 export const BADGES: Badge[] = [
   { id: 'first', icon: '🎮', title: { en: 'First game', ko: '첫 게임' }, desc: { en: 'Finish any game round.', ko: '게임을 한 판 끝내요.' }, test: (s) => s.runs >= 1 },
   { id: 'perfect', icon: '🎯', title: { en: 'Perfect run', ko: '퍼펙트' }, desc: { en: 'A round with no mistakes (10+ keys or words).', ko: '실수 없이 한 판 (10개 이상).' }, test: (s) => s.perfectRuns >= 1 },
-  { id: 'clean', icon: '☔', title: { en: 'Clean sky', ko: '맑은 하늘' }, desc: { en: 'Catch every word in a Hangul Rain round.', ko: '한글 비에서 모든 단어를 잡아요.' }, test: (s) => s.flawlessRuns >= 1 },
+  { id: 'clean', icon: '🎈', title: { en: 'Every balloon', ko: '풍선 모두 잡기' }, desc: { en: 'Catch every word in a Word Balloons round.', ko: '낱말 풍선에서 모든 낱말을 잡아요.' }, test: (s) => s.flawlessRuns >= 1 },
   { id: 'sharp', icon: '⌨️', title: { en: 'Sharp fingers', ko: '정확한 손가락' }, desc: { en: '10 letters with 95%+ accuracy (10+ tries each).', ko: '글자 10개를 각각 10번 이상 95% 이상 정확하게.' }, test: (s) => sharpCount(s) >= 10 },
   { id: 'streak3', icon: '🔥', title: { en: '3-day streak', ko: '3일 연속' }, desc: { en: 'Reach your daily goal 3 days in a row (weekends are free).', ko: '일일 목표를 3일 연속 달성 (주말은 쉬어도 돼요).' }, test: (s) => s.bestStreak >= 3 },
   { id: 'streak7', icon: '🌟', title: { en: '7-day streak', ko: '7일 연속' }, desc: { en: 'Reach your daily goal 7 days in a row.', ko: '일일 목표를 7일 연속 달성.' }, test: (s) => s.bestStreak >= 7 },
   { id: 'lv5', icon: '🏅', title: { en: 'Level 5', ko: '레벨 5' }, desc: { en: 'Reach typing level 5.', ko: '타자 레벨 5에 도달해요.' }, test: (_s, c) => c.level >= 5 },
-  { id: 'units5', icon: '📘', title: { en: '5 units done', ko: '유닛 5개 완료' }, desc: { en: 'Pass 5 unit tests.', ko: '유닛 테스트 5개 통과.' }, test: (_s, c) => c.units >= 5 },
-  { id: 'units10', icon: '🎓', title: { en: 'Hangul graduate', ko: '한글 졸업' }, desc: { en: 'Pass all 10 Level 1 unit tests.', ko: '1단계 유닛 테스트 10개 통과.' }, test: (_s, c) => c.units >= 10 },
+  { id: 'home', icon: '🏠', title: { en: 'Home row', ko: '기본자리 완성' }, desc: { en: 'Pass every home-row stage.', ko: '기본자리 단계를 모두 통과해요.' }, test: (_s, c) => c.homeDone },
+  { id: 'allkeys', icon: '🎓', title: { en: 'Every key', ko: '모든 자리 완성' }, desc: { en: 'Pass all key-position stages.', ko: '자리 연습 단계를 모두 통과해요.' }, test: (_s, c) => c.stages >= STAGES.length },
 ];
 
 /* ---------------- Persistence and award ---------------- */
@@ -213,10 +219,16 @@ export function addTypingXp(xp: number, today = dayKey(new Date())) {
 }
 
 export function award(input: AwardInput): AwardResult {
-  const p = loadProgress();
-  const units = UNITS.filter((u) => isUnitComplete(p, u)).length;
   const lv = addTypingXp(input.xp);
-  const r = applyAward(loadGame(), input, localDay(), { units, level: lv.after });
+  const drill = loadDrill();
+  const r = applyAward(loadGame(), input, localDay(), { stages: passedCount(drill), homeDone: STAGES.filter((st) => st.group === 'home').every((st) => drill[st.id]?.passed), level: lv.after });
   saveGame(r.state);
   return { ...r, levelUp: lv.after > lv.before ? lv.after : null };
+}
+
+/** Fold a typing round's per-key counts into the weak-key map (no XP: the typing level already got it). */
+export function recordKeys(keys: KeyStats) {
+  const delta = Object.fromEntries(Object.entries(keys).map(([j, k]) => [j, { ok: k.ok, miss: k.miss, ms: 0 }]));
+  const s = loadGame();
+  saveGame({ ...s, mastery: mergeMastery(s.mastery, delta) });
 }

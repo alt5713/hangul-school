@@ -13,20 +13,17 @@ export function PrivacyPage() {
       <section className="card">
         <h2>{L('On your device only', '기기 안에만 있는 것')}</h2>
         <ul>
-          <li>{L('Course progress, typing results, XP, streak, game badges, saved sentences, TOPIK Writing results, name and class code typed in My Class (browser storage).', '코스 진도, 타자 결과, XP, 연속일, 게임 배지, 저장한 문장, TOPIK 쓰기 결과, 내 수업에 입력한 이름·반 코드(브라우저 저장소).')}</li>
-          <li>{L('Microphone recordings and speech recognition (Whisper runs in your browser; audio is not uploaded and not stored).', '마이크 녹음과 음성 인식(위스퍼는 브라우저 안에서 돌고, 음성은 업로드·저장하지 않아요).')}</li>
-          <li>{L('My Text: your pasted text stays on the device.', '내 글: 붙여넣은 글은 기기 안에만 있어요.')}</li>
+          <li>{L('Typing records, key-position stage progress, XP, streak, game badges and mistakes per key (browser storage).', '타자 기록, 자리 연습 진도, XP, 연속일, 게임 배지, 키별 오타(브라우저 저장소).')}</li>
+          <li>{L('Data saved by earlier versions of this app (course progress and similar) stays in browser storage. It is no longer read; clear this site’s data in your browser to remove it.', '이전 버전이 저장한 데이터(코스 진도 등)는 브라우저 저장소에 남아 있어요. 더 이상 읽지 않으며, 브라우저의 사이트 데이터 삭제로 지울 수 있어요.')}</li>
         </ul>
-        <p className="muted small">{L('Clear it under My Class, or clear this site’s data in your browser. Use a nickname or first name, not a full real name.', '내 수업의 지우기 또는 브라우저의 사이트 데이터 삭제로 지울 수 있어요. 실명 대신 닉네임이나 이름만 쓰세요.')}</p>
+        <p className="muted small">{L('Delete your records under My records, or clear this site’s data in your browser. Use a nickname, not a full real name.', '내 기록에서 지우거나 브라우저의 사이트 데이터 삭제로 지울 수 있어요. 실명 대신 닉네임을 쓰세요.')}</p>
       </section>
 
       <section className="card">
         <h2>{L('Can leave your device', '기기 밖으로 나갈 수 있는 것')}</h2>
         <ul>
-          <li>{L('My Sentence and the meaning lines in Listen & Learn send the text to a free translation service (MyMemory, or the endpoint the site owner sets).', '내 문장과 듣고 배우기의 뜻 보기는 글을 무료 번역 서비스(MyMemory 또는 사이트 운영자가 정한 주소)로 보내요.')}</li>
-          <li>{L('Some browser voices are online voices: the browser may send the text to its vendor. My Text uses on-device voices unless you allow online voices.', '일부 브라우저 음성은 온라인 음성이라 브라우저 제작사로 글이 갈 수 있어요. 내 글은 허용하지 않는 한 기기 안 음성만 써요.')}</li>
-          <li>{L('Fonts and the speech model files are downloaded from public CDNs / model hosts (your IP address is visible to them).', '글꼴과 음성 모델 파일은 공개 CDN·모델 서버에서 내려받아요(그쪽에서 접속 IP가 보여요).')}</li>
-          <li>{L('Classroom (only if the site owner has set up the class server): email for teachers or optional student sign-in, nickname and learning statistics, stored in Firebase. Other students never see emails.', '우리 반(사이트 운영자가 반 서버를 연결한 경우에만): 교사 또는 선택 가입 학생의 이메일, 닉네임, 학습 기록이 Firebase에 저장돼요. 다른 학생에게 이메일은 보이지 않아요.')}</li>
+          <li>{L('Fonts are downloaded from public CDNs (your IP address is visible to them).', '글꼴은 공개 CDN에서 내려받아요(그쪽에서 접속 IP가 보여요).')}</li>
+          <li>{L('Class (only if the site owner has set up the class server): email for teachers or optional student sign-in, nickname and typing statistics (speed, accuracy, key-position stage, mistakes per finger), stored in Firebase in Seoul. Other students never see emails.', '반(사이트 운영자가 반 서버를 연결한 경우에만): 교사 또는 선택 가입 학생의 이메일, 닉네임, 타자 기록(타수, 정확도, 자리 연습 단계, 손가락별 오타)이 서울 리전 Firebase에 저장돼요. 다른 학생에게 이메일은 보이지 않아요.')}</li>
         </ul>
       </section>
 

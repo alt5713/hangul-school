@@ -1,28 +1,25 @@
-/** Which letters and words the games may use for a chosen unit. Level 1 never goes beyond the letters learned so far. */
-import { UNITS, learnedLetters, type Item, type Unit } from './curriculum';
-import { disassemble, keyForJamo } from '../lib/jamo';
+/** Which keys and words the games use. Key Sprint follows the key-position rows; Word Balloons follows the word lists. */
+import { GROUPS, STAGES, type GroupId } from './stages';
+import { TEXT_SETS, type Level } from './texts';
+import type { Item } from './types';
+import { keyForJamo } from '../lib/jamo';
 
-/** Single-key jamo the learner has met up to and including `unit`. */
-export function sprintJamo(unit: Unit): string[] {
-  return [...learnedLetters(unit)].filter((j) => keyForJamo(j));
+const groupIndex = (g: GroupId) => GROUPS.findIndex((x) => x.id === g);
+
+/** Single-key jamo of every stage up to and including the row `g`. */
+export function sprintPool(g: GroupId): string[] {
+  const upto = groupIndex(g);
+  const keys = STAGES.filter((s) => groupIndex(s.group) <= upto).flatMap((s) => [...s.keys, ...s.review]);
+  return [...new Set(keys)].filter((j) => keyForJamo(j));
 }
 
-/** Jamo introduced by this unit itself (get extra practice weight). */
-export function newJamo(unit: Unit): Set<string> {
-  return new Set((unit.letters ?? []).flatMap((l) => disassemble(l)));
-}
+/** Keys new in row `g` (they come up more often). */
+export const freshKeys = (g: GroupId) => new Set(STAGES.filter((s) => s.group === g).flatMap((s) => s.keys));
 
-/** Single words (no spaces, up to 5 syllables) from every unit up to `unit`. Sentence units add nothing. */
-export function rainPool(unit: Unit): Item[] {
-  const seen = new Set<string>();
-  const out: Item[] = [];
-  for (const u of UNITS) {
-    if (u.no > unit.no) break;
-    for (const w of u.words) {
-      if (/\s/.test(w.text) || Array.from(w.text).length > 5 || seen.has(w.text)) continue;
-      seen.add(w.text);
-      out.push(w);
-    }
-  }
-  return out;
+export const LEVELS: Level[] = ['open', 'final', 'double'];
+
+/** Words of the word lists up to and including `level`. */
+export function balloonPool(level: Level): Item[] {
+  const upto = LEVELS.indexOf(level);
+  return TEXT_SETS.filter((t) => t.kind === 'words' && LEVELS.indexOf(t.level) <= upto).flatMap((t) => t.items);
 }

@@ -1,0 +1,3 @@
+classroom: submitRound 선택 필드(mode·stageId·손가락) 검증·서버 재판정, member 필드 추가만, 강사 대시보드·Pro(준비 중) 배지, rules·indexes 변경 없음, docs/overhaul/rules_change_1120.md
+확인: npm run test:rules 8 통과, npm run test:e2e 1 통과(새 필드 포함), classLogic 단위 테스트 통과. 배포 안 함
+commit: a318f28 (코드), ace2976 (e2e·문서)

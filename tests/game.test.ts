@@ -1,12 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { UNITS, learnedLetters } from '../src/data/curriculum';
-import { newJamo, rainPool, sprintJamo } from '../src/data/gamePools';
+import { LEVELS, balloonPool, freshKeys, sprintPool } from '../src/data/gamePools';
+import { keyForJamo } from '../src/lib/jamo';
 import {
   BADGES, addXp, applyAward, currentStreak, emptyState, heatMap, mergeMastery,
   missedWeekdays, rainXp, sprintXp, weakJamo, weakness,
 } from '../src/lib/game';
 import { FIELD_H, LANES, pickLane, pickWeighted, pickWord, speedFor, stepDrops, type Drop } from '../src/lib/rain';
-import { disassemble } from '../src/lib/jamo';
 
 // 2026-11-02 is a Monday.
 const MON = '2026-11-02', TUE = '2026-11-03', FRI = '2026-11-06', SAT = '2026-11-07', MON2 = '2026-11-09', WED2 = '2026-11-11';
@@ -72,18 +71,18 @@ describe('mastery', () => {
 
 describe('awards and badges', () => {
   it('records bests and badges once', () => {
-    const r1 = applyAward(emptyState(), { xp: 120, best: { key: 'sprint:u01', score: 20, acc: 90 }, run: { perfect: true } }, TUE, { units: 0, level: 1 });
+    const r1 = applyAward(emptyState(), { xp: 120, best: { key: 'sprint:u01', score: 20, acc: 90 }, run: { perfect: true } }, TUE, { stages: 0, homeDone: false, level: 1 });
     expect(r1.isBest).toBe(true);
     expect(r1.state.xp).toBe(120);
     expect(r1.newBadges.map((b) => b.id)).toEqual(expect.arrayContaining(['first', 'perfect']));
-    const r2 = applyAward(r1.state, { xp: 5, best: { key: 'sprint:u01', score: 18, acc: 99 }, run: { perfect: false } }, TUE, { units: 0, level: 1 });
+    const r2 = applyAward(r1.state, { xp: 5, best: { key: 'sprint:u01', score: 18, acc: 99 }, run: { perfect: false } }, TUE, { stages: 0, homeDone: false, level: 1 });
     expect(r2.isBest).toBe(false);
     expect(r2.newBadges).toEqual([]);
     expect(r2.state.runs).toBe(2);
   });
   it('level badge follows the shared typing level', () => {
-    expect(applyAward(emptyState(), { xp: 0 }, TUE, { units: 0, level: 4 }).newBadges.map((b) => b.id)).not.toContain('lv5');
-    expect(applyAward(emptyState(), { xp: 0 }, TUE, { units: 0, level: 5 }).newBadges.map((b) => b.id)).toContain('lv5');
+    expect(applyAward(emptyState(), { xp: 0 }, TUE, { stages: 0, homeDone: false, level: 4 }).newBadges.map((b) => b.id)).not.toContain('lv5');
+    expect(applyAward(emptyState(), { xp: 0 }, TUE, { stages: 0, homeDone: false, level: 5 }).newBadges.map((b) => b.id)).toContain('lv5');
   });
   it('has unique badge ids', () => {
     expect(new Set(BADGES.map((b) => b.id)).size).toBe(BADGES.length);
@@ -91,29 +90,32 @@ describe('awards and badges', () => {
 });
 
 describe('game pools', () => {
-  it('Hangul Rain uses only letters learned up to the chosen Level 1 unit', () => {
-    for (const u of UNITS.filter((x) => x.level === 1)) {
-      const learned = learnedLetters(u);
-      const pool = rainPool(u);
-      expect(pool.length, u.id).toBeGreaterThanOrEqual(5);
-      for (const w of pool) {
-        const missing = disassemble(w.text).filter((j) => !learned.has(j));
-        expect(missing, `${u.id} ${w.text}`).toEqual([]);
-        expect(w.text).not.toMatch(/\s/);
-      }
+  it('Word Balloons: single words, more words at each harder level, nothing outside the word lists', () => {
+    let prev = 0;
+    for (const lv of LEVELS) {
+      const pool = balloonPool(lv);
+      expect(pool.length).toBeGreaterThan(prev);
+      prev = pool.length;
+      for (const w of pool) expect(w.text).not.toMatch(/\s/);
     }
   });
-  it('Key Sprint only offers learned, typeable letters, and flags the unit\'s new ones', () => {
-    for (const u of UNITS.filter((x) => x.level === 1)) {
-      const learned = learnedLetters(u);
-      for (const j of sprintJamo(u)) expect(learned.has(j), `${u.id} ${j}`).toBe(true);
-      for (const j of newJamo(u)) expect(sprintJamo(u)).toContain(j);
-    }
-    expect(sprintJamo(UNITS[0])).toEqual(expect.arrayContaining(['ㅏ', 'ㅓ', 'ㅗ', 'ㅜ', 'ㅡ', 'ㅣ']));
+  it('Key Sprint only offers single typeable keys of the chosen rows, and flags the new row', () => {
+    const home = sprintPool('home');
+    expect(home.sort()).toEqual(['ㄴ', 'ㄹ', 'ㅁ', 'ㅇ', 'ㅎ', 'ㅏ', 'ㅓ', 'ㅗ', 'ㅣ'].sort());
+    for (const j of sprintPool('shift')) expect(keyForJamo(j), j).not.toBeNull();
+    expect(sprintPool('shift')).toHaveLength(33);
+    for (const j of freshKeys('top')) expect(sprintPool('top')).toContain(j);
+    expect(sprintPool('home')).not.toContain('ㄱ');
+  });
+  it('badges for passing the home row and every stage', () => {
+    const ids = (c: { stages: number; homeDone: boolean }) => applyAward(emptyState(), { xp: 0 }, TUE, { ...c, level: 1 }).newBadges.map((b) => b.id);
+    expect(ids({ stages: 6, homeDone: false })).not.toContain('home');
+    expect(ids({ stages: 6, homeDone: true })).toContain('home');
+    expect(ids({ stages: 16, homeDone: true })).toContain('allkeys');
   });
 });
 
-describe('rain engine', () => {
+describe('balloon engine', () => {
   const drop = (id: number, text: string, y: number, lane = 0): Drop => ({ id, text, y, lane });
   it('moves drops down and reports the ones that reach the ground', () => {
     const r = stepDrops([drop(1, '나무', 0), drop(2, '바다', FIELD_H - 40)], 1000, 30);

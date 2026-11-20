@@ -1,26 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Layout } from './components/Layout';
 import { Home } from './pages/Home';
-import { CoursePage } from './pages/CoursePage';
-import { UnitPage } from './pages/UnitPage';
-import { StepPage } from './pages/StepPage';
-import { SyllabusPage } from './pages/SyllabusPage';
-import type { StepId } from './data/curriculum';
 import { KeyboardPage } from './pages/KeyboardPage';
 import { ClassPage } from './pages/ClassPage';
-import { LettersPage } from './pages/LettersPage';
-import { BuildPage } from './pages/BuildPage';
-import { ClassroomPage } from './pages/ClassroomPage';
-import { MinePage } from './pages/MinePage';
-import { ListenPage } from './pages/ListenPage';
-import { TopikPage } from './pages/TopikPage';
-import { MyTextPage } from './pages/MyTextPage';
+import { DrillListPage, DrillPage } from './pages/DrillPage';
+import { PracticeListPage, TextPracticePage } from './pages/TextPracticePage';
+import { RecordsPage } from './pages/RecordsPage';
 import { PrivacyPage } from './pages/PrivacyPage';
-import { ForClassesPage } from './pages/ForClassesPage';
-import { ErrorBoundary, NotFound, Notices } from './components/Notices';
+import { StartPage } from './pages/StartPage';
+import { ErrorBoundary, NotFound, Notices, Retired } from './components/Notices';
 import { GamePlayPage, GamesPage } from './pages/GamesPage';
 import { useLang } from './lib/i18n';
 import { TRIAL_EVENT } from './lib/trial';
+
+const RETIRED = new Set(['course', 'lessons', 'unit', 'syllabus', 'letters', 'build', 'listen', 'topik', 'mytext', 'mine']);
 
 function currentRoute() {
   const h = window.location.hash.replace(/^#/, '') || '/';
@@ -54,23 +47,18 @@ export default function App() {
 
   const [, section, arg, arg2] = route.split('/');
   let page;
-  if (section === 'course' || section === 'lessons') page = <CoursePage />;
-  else if (section === 'unit' && arg && arg2) page = <StepPage key={route} unitId={arg} step={arg2 as StepId} />;
-  else if (section === 'unit' && arg) page = <UnitPage key={arg} id={arg} />;
-  else if (section === 'syllabus') page = <SyllabusPage />;
-  else if (section === 'keyboard') page = <KeyboardPage />;
-  else if (section === 'classroom') page = <ClassroomPage />;
-  else if (section === 'class') page = <ClassPage />;
-  else if (section === 'letters') page = <LettersPage />;
-  else if (section === 'build') page = <BuildPage />;
-  else if (section === 'mine') page = <MinePage />;
-  else if (section === 'listen') page = <ListenPage />;
-  else if (section === 'games' && arg && arg2) page = <GamePlayPage key={route} mode={arg} unitId={arg2} />;
+  if (section === 'drill' && arg) page = <DrillPage key={arg} id={arg} />;
+  else if (section === 'drill') page = <DrillListPage />;
+  else if (section === 'practice') page = <PracticeListPage />;
+  else if ((section === 'words' || section === 'short' || section === 'long') && arg) page = <TextPracticePage key={route} kind={section} id={arg} />;
+  else if (section === 'games' && arg) page = <GamePlayPage key={route} mode={arg} arg={arg2} />;
   else if (section === 'games') page = <GamesPage />;
-  else if (section === 'topik') page = <TopikPage />;
-  else if (section === 'mytext') page = <MyTextPage />;
+  else if (section === 'records') page = <RecordsPage />;
+  else if (section === 'class' || section === 'classroom') page = <ClassPage />;
+  else if (section === 'keyboard') page = <KeyboardPage />;
+  else if (section === 'start') page = <StartPage />;
   else if (section === 'privacy') page = <PrivacyPage />;
-  else if (section === 'start') page = <ForClassesPage />;
+  else if (RETIRED.has(section)) page = <Retired />;
   else if (!section) page = <Home />;
   else page = <NotFound />;
 

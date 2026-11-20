@@ -10,6 +10,29 @@ export interface Member {
   weeklyXp: number;
   weekKey: string;
   hidden: boolean;
+  /** Added 2026-11-20 by the class server; missing on members who have not practised since. */
+  lastCpm?: number;
+  lastAccuracy?: number;
+  bestCpm?: number;
+  lastMode?: string;
+  stageId?: string;
+  stageNo?: number;
+  fingerKeys?: Record<string, number>;
+  fingerMiss?: Record<string, number>;
+}
+
+/** Best keystrokes/min; members from before 2026-11-20 only have the WPM-style bestSpeed (x5). */
+export const memberBestCpm = (m: Member) => m.bestCpm ?? Math.round(m.bestSpeed * 50) / 10;
+
+/** The finger a member misses most (at least 20 keys on it), as [finger id, miss %], or null. */
+export function weakestFinger(m: Member): [string, number] | null {
+  let best: [string, number] | null = null;
+  for (const [f, n] of Object.entries(m.fingerKeys ?? {})) {
+    if (f === 'TH' || n < 20) continue;
+    const pct = Math.round(((m.fingerMiss?.[f] ?? 0) / n) * 1000) / 10;
+    if (!best || pct > best[1]) best = [f, pct];
+  }
+  return best;
 }
 export type RankMode = 'weekly' | 'xp' | 'speed' | 'accuracy';
 
@@ -23,7 +46,7 @@ export function weekKey(d: Date) {
 }
 
 const score = (m: Member, mode: RankMode, wk: string) =>
-  mode === 'weekly' ? (m.weekKey === wk ? m.weeklyXp : 0) : mode === 'xp' ? m.xp : mode === 'speed' ? m.bestSpeed : m.avgAccuracy;
+  mode === 'weekly' ? (m.weekKey === wk ? m.weeklyXp : 0) : mode === 'xp' ? m.xp : mode === 'speed' ? memberBestCpm(m) : m.avgAccuracy;
 
 /**
  * Sorted rows with rank (ties share a rank). Hidden members are left out for students; the teacher sees everyone,
@@ -53,15 +76,15 @@ const csvCell = (v: string | number) => {
   return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 };
 
-export const ROSTER_HEAD = ['nickname', 'level', 'xp', 'weekly_xp', 'best_speed_wpm', 'best_cpm', 'avg_accuracy', 'rounds', 'last_active', 'hidden'];
+export const ROSTER_HEAD = ['nickname', 'level', 'xp', 'weekly_xp', 'best_speed_wpm', 'best_cpm', 'avg_accuracy', 'rounds', 'last_active', 'hidden', 'stage_no', 'stage_id', 'last_cpm', 'last_accuracy'];
 
-/** Teacher roster as CSV. Nickname and learning stats only: no email, no uid. cpm = WPM x 5 (jamo per minute). */
+/** Teacher roster as CSV. Nickname and learning stats only: no email, no uid. best_cpm falls back to WPM x 5 on old rows. */
 export function rosterToCsv(members: (Member & { lastActiveMs?: number })[], wk: string) {
   const rows = members
     .slice()
     .sort((a, b) => a.nickname.localeCompare(b.nickname))
     .map((m) =>
-      [m.nickname, m.level, m.xp, m.weekKey === wk ? m.weeklyXp : 0, m.bestSpeed, Math.round(m.bestSpeed * 50) / 10, m.avgAccuracy, m.rounds, m.lastActiveMs ? new Date(m.lastActiveMs).toISOString() : '', m.hidden ? 'yes' : 'no']
+      [m.nickname, m.level, m.xp, m.weekKey === wk ? m.weeklyXp : 0, m.bestSpeed, memberBestCpm(m), m.avgAccuracy, m.rounds, m.lastActiveMs ? new Date(m.lastActiveMs).toISOString() : '', m.hidden ? 'yes' : 'no', m.stageNo ?? '', m.stageId ?? '', m.lastCpm ?? '', m.lastAccuracy ?? '']
         .map(csvCell)
         .join(',')
     );
@@ -72,5 +95,5 @@ export function rosterToCsv(members: (Member & { lastActiveMs?: number })[], wk:
 export function classAverage(members: Member[], opts: { includeHidden: boolean }) {
   const list = members.filter((m) => opts.includeHidden || !m.hidden);
   const avg = (f: (m: Member) => number) => (list.length ? Math.round((list.reduce((s, m) => s + f(m), 0) / list.length) * 10) / 10 : 0);
-  return { n: list.length, bestSpeed: avg((m) => m.bestSpeed), avgAccuracy: avg((m) => m.avgAccuracy), xp: avg((m) => m.xp) };
+  return { n: list.length, bestSpeed: avg((m) => m.bestSpeed), bestCpm: avg(memberBestCpm), avgAccuracy: avg((m) => m.avgAccuracy), xp: avg((m) => m.xp) };
 }

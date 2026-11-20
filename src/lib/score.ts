@@ -1,5 +1,12 @@
 import { disassemble } from './jamo';
 
+/*
+ * Definitions used on every screen and mirrored by the class server (functions/src/logic.ts):
+ *   타수 (keystrokes/min, cpm) = correct jamo / minutes, at least 3 seconds. One jamo = one key: ㄲ (Shift+R) is 1,
+ *                               ㅘ (ㅗ+ㅏ) is 2. See cpm().
+ *   정확도 (accuracy, %)       = correct jamo / all jamo typed (correct + wrong). Backspace is not counted. See accuracy().
+ */
+
 /** How many leading jamo of `input` match `target`. */
 export function matchProgress(input: string, target: string) {
   const a = disassemble(input);
@@ -80,7 +87,7 @@ export function tailText(raw: string, consumed: number): string {
   return out;
 }
 
-/** Keystrokes (jamo) per minute, the unit Korean teachers know as 타/분. Same minimum duration as `speed`. */
+/** 타수: keystrokes (jamo) per minute, the unit Korean teachers know as 타/분. Same 3-second minimum as `speed`. */
 export function cpm(jamo: number, seconds: number) {
   return Math.round((jamo / (Math.max(seconds, 3) / 60)) * 10) / 10;
 }

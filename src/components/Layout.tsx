@@ -4,20 +4,14 @@ import { LANGS, tr, useLang } from '../lib/i18n';
 import { ensureAudio, getSound, playTypingSound, updateSound } from '../lib/sound';
 
 const LINKS = [
-  { to: '/', k: 'navHome' },
-  { to: '/course', k: 'navCourse' },
-  { to: '/games', k: 'navGames' },
-  { to: '/letters', k: 'navLetters' },
-  { to: '/build', k: 'navBuild' },
-  { to: '/keyboard', k: 'navKeyboard' },
-  { to: '/topik', k: 'navTopik' },
-  { to: '/listen', k: 'navListen' },
-  { to: '/mytext', k: 'navMyText' },
-  { to: '/mine', k: 'navMine' },
-  { to: '/classroom', k: 'navClassroom' },
-  { to: '/class', k: 'navClass' },
-  { to: '/syllabus', k: 'navSyllabus' },
+  { to: '/', en: 'Home', ko: '홈' },
+  { to: '/drill', en: 'Key practice', ko: '자리 연습' },
+  { to: '/practice', en: 'Texts', ko: '글 연습' },
+  { to: '/games', en: 'Games', ko: '게임' },
+  { to: '/records', en: 'My records', ko: '내 기록' },
+  { to: '/class', en: 'Class', ko: '반' },
 ] as const;
+const SECTION_OF: Record<string, string> = { '/words': '/practice', '/short': '/practice', '/long': '/practice', '/classroom': '/class' };
 
 function SoundToggle() {
   const { lang } = useLang();
@@ -46,7 +40,7 @@ export function Layout({ route, children }: { route: string; children: ReactNode
   const notice = getTrialNotice();
   const L = (en: string, ko: string) => tr(lang, en, ko);
   const section = '/' + (route.split('/')[1] ?? '');
-  const current = section === '/unit' ? '/course' : section;
+  const current = SECTION_OF[section] ?? section;
   return (
     <>
       <a className="sr-skip" href="#main">{t('skip')}</a>
@@ -66,7 +60,7 @@ export function Layout({ route, children }: { route: string; children: ReactNode
         </div>
         {trial && (
           <div className="sr-trial" role="status">
-            <span>{L('Trial mode: all units are open', '체험 모드: 모든 유닛이 열려 있어요')}</span>
+            <span>{L('Trial mode: every stage is open', '체험 모드: 모든 단계가 열려 있어요')}</span>
             <button type="button" onClick={endTrial}>{L('Turn off', '체험 끄기')}</button>
           </div>
         )}
@@ -82,7 +76,7 @@ export function Layout({ route, children }: { route: string; children: ReactNode
           <ul>
             {LINKS.map((l) => (
               <li key={l.to}>
-                <a href={`#${l.to}`} aria-current={current === l.to ? 'page' : undefined}>{t(l.k)}</a>
+                <a href={`#${l.to}`} aria-current={current === l.to ? 'page' : undefined}>{L(l.en, l.ko)}</a>
               </li>
             ))}
           </ul>
@@ -91,7 +85,8 @@ export function Layout({ route, children }: { route: string; children: ReactNode
       <main id="main">{children}</main>
       <footer className="sr-footer">
         <p className="sr-notice">★ {t('brand')} {t('sub')}</p>
-        <p className="sr-copy">{t('footer')} · <a href="#/privacy">{L('Privacy (draft)', '개인정보 안내(초안)')}</a></p>
+        <p className="sr-copy">{t('footer')} · <a href="#/keyboard">{L('Keyboard and fingers', '자판·손가락 표')}</a> · <a href="#/start">{L('For language institutes', '어학당 안내')}</a> · <a href="#/privacy">{L('Privacy (draft)', '개인정보 안내(초안)')}</a></p>
+        <p className="sr-copy" data-testid="not-affiliated">{L('Not affiliated with or endorsed by Hancom Inc. or Hancom Typing (한컴타자연습).', '한컴타자연습, 한글과컴퓨터와 제휴하거나 승인받은 서비스가 아닙니다.')}</p>
       </footer>
     </>
   );

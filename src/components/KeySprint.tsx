@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { playTypingSound } from '../lib/sound';
-import { vowelSound, type Unit } from '../data/curriculum';
-import { newJamo, sprintJamo } from '../data/gamePools';
 import { award, loadGame, sprintXp, weakness, type AwardResult, type Mastery } from '../lib/game';
-import { JAMO_NAMES, keyForJamo } from '../lib/jamo';
-import { useLang, tr } from '../lib/i18n';
+import { keyForJamo } from '../lib/jamo';
+import { FINGERS, hintFor } from '../lib/fingers';
+import { useLang, tr, trf, loc } from '../lib/i18n';
 import { pickWeighted } from '../lib/rain';
 import { accuracy } from '../lib/score';
 import { GameResult } from './GameResult';
@@ -14,13 +13,11 @@ const DURATION = 60;
 
 /**
  * Key Sprint: a jamo appears, press its key. Uses the physical key (event.code), so no Korean input
- * language is needed. Letters you miss come back more often; the unit's new letters come up more often too.
+ * language is needed. Letters you miss come back more often; `fresh` letters (the newest row) come up more often too.
  */
-export function KeySprint({ unit }: { unit: Unit }) {
+export function KeySprint({ pool, fresh, bestKey }: { pool: string[]; fresh: Set<string>; bestKey: string }) {
   const { lang } = useLang();
   const L = (en: string, ko: string) => tr(lang, en, ko);
-  const pool = useMemo(() => sprintJamo(unit), [unit]);
-  const fresh = useMemo(() => newJamo(unit), [unit]);
 
   const [phase, setPhase] = useState<'ready' | 'play' | 'done'>('ready');
   const [target, setTarget] = useState('');
@@ -71,12 +68,12 @@ export function KeySprint({ unit }: { unit: Unit }) {
     const res = award({
       xp: sprintXp(s.hits, acc),
       mastery: s.mastery,
-      best: { key: `sprint:${unit.id}`, score: s.hits, acc },
+      best: { key: bestKey, score: s.hits, acc },
       run: { perfect: s.miss === 0 && s.hits >= 10 },
     });
     setOut({ res, hits: s.hits, acc, avgMs: s.hits ? Math.round(s.ms / s.hits) : 0, bestCombo: s.bestCombo });
     setPhase('done');
-  }, [unit.id]);
+  }, [bestKey]);
 
   useEffect(() => {
     if (phase !== 'play') return;
@@ -144,24 +141,22 @@ export function KeySprint({ unit }: { unit: Unit }) {
     return (
       <section className="card">
         <p className="lead">
-          {L(
-            `A letter appears. Press its key as fast as you can for ${DURATION} seconds. A wrong key does not cost you anything, but the letter stays until you find it. Your hardest letters come back more often.`,
-            `글자가 나오면 그 글자의 키를 눌러요. ${DURATION}초 동안 최대한 많이! 틀려도 감점은 없지만, 맞힐 때까지 같은 글자가 남아요. 어려운 글자는 더 자주 나와요.`
-          )}
+          {trf(lang,
+            'A letter appears. Press its key as fast as you can for {n} seconds. A wrong key does not cost you anything, but the letter stays until you find it. Your hardest letters come back more often.',
+            '글자가 나오면 그 글자의 키를 눌러요. {n}초 동안 최대한 많이! 틀려도 감점은 없지만, 맞힐 때까지 같은 글자가 남아요. 어려운 글자는 더 자주 나와요.', { n: DURATION })}
         </p>
         <p className="muted small">{L('Needs a physical keyboard. You do not need to switch to Korean input.', '물리 키보드가 필요해요. 한국어 입력으로 바꾸지 않아도 돼요.')}</p>
         <label className="check">
           <input type="checkbox" checked={help} onChange={(e) => setHelp(e.target.checked)} />
           {L('Show the key on the keyboard (turn off for a challenge)', '키보드에 정답 키 표시 (끄면 도전 모드)')}
         </label>
-        <p><button className="btn primary" onClick={start}>{L('Start', '시작')}</button></p>
+        <p><button className="btn primary" onClick={start} data-testid="game-start">{L('Start', '시작')}</button></p>
       </section>
     );
 
   const want = keyForJamo(target);
   const showHint = help || missOnTarget >= 2;
-  const name = JAMO_NAMES[target]?.ko;
-  const sound = vowelSound(target);
+  const hint = hintFor(target);
   return (
     <div className="practice">
       <div className="p-stats" aria-live="off">
@@ -173,9 +168,9 @@ export function KeySprint({ unit }: { unit: Unit }) {
       <div className="p-bar" aria-hidden="true"><div style={{ width: `${(left / DURATION) * 100}%` }} /></div>
       <div className={`p-card sprint-card ${flash === 'bad' ? 'is-error' : ''} ${flash === 'ok' ? 'is-ok' : ''}`}>
         <div className="p-target" lang="ko">{target}</div>
-        <div className="p-en">{name ?? (sound ? `“${sound}”` : '')}{want?.shift ? ` · Shift +` : ''}</div>
+        <div className="p-en">{showHint && hint ? loc(FINGERS[hint.finger].name, lang) : ''}{want?.shift ? ` · Shift +` : ''}</div>
       </div>
-      <Keyboard next={showHint ? target : null} />
+      <Keyboard next={showHint ? target : null} guide={showHint} />
       <span className="sr-only" aria-live="polite">{flash === 'bad' ? L('Wrong key', '틀렸어요') : ''}</span>
     </div>
   );

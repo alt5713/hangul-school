@@ -1,6 +1,8 @@
 import type { Member } from './ranking';
 import { backendConfigured, firebase } from './backend';
 import type { Result } from './storage';
+import { byFinger, FINGER_IDS } from './fingers';
+import type { KeyStats } from './game';
 
 export interface ClassInfo { id: string; name: string; ownerUid: string; code: string; memberCount: number }
 export interface User { uid: string; anonymous: boolean; email: string | null }
@@ -97,8 +99,26 @@ export async function watchMembers(classId: string, uid: string, isTeacher: bool
   return () => stops.forEach((s) => s());
 }
 
+/** Per-finger key and miss counts of a round, for the teacher's finger view. Fingers with no keys are left out. */
+export function fingerPayload(keys: KeyStats) {
+  const f = byFinger(keys);
+  const fingerKeys: Record<string, number> = {};
+  const fingerMiss: Record<string, number> = {};
+  for (const id of FINGER_IDS) {
+    const n = f[id].ok + f[id].miss;
+    if (n > 0) {
+      fingerKeys[id] = n;
+      fingerMiss[id] = f[id].miss;
+    }
+  }
+  return { fingerKeys, fingerMiss };
+}
+
+/** Round length to 0.01 s (from the client's own speed), so the server's recomputed speed matches the screen. */
+export const roundSeconds = (r: Result) => Math.max(3, r.cpm && r.jamo ? Math.round((r.jamo * 6000) / r.cpm) / 100 : r.seconds);
+
 /** Best-effort: send a finished round to the active class. Never throws; returns what happened. */
-export async function reportRound(r: Result): Promise<'sent' | 'skipped' | 'failed'> {
+export async function reportRound(r: Result, extra: { stageId?: string; keys?: KeyStats } = {}): Promise<'sent' | 'skipped' | 'failed'> {
   const classId = getActiveClass();
   if (!classId || !backendConfigured() || !r.jamo) return 'skipped';
   try {
@@ -106,7 +126,8 @@ export async function reportRound(r: Result): Promise<'sent' | 'skipped' | 'fail
     if (!auth.currentUser) return 'skipped';
     await call('submitRound', {
       classId, lessonId: r.lessonId, accuracy: r.accuracy, jamo: r.jamo,
-      maxCombo: r.maxCombo ?? 0, seconds: Math.max(3, r.seconds),
+      maxCombo: r.maxCombo ?? 0, seconds: roundSeconds(r),
+      mode: r.mode, ...(extra.stageId ? { stageId: extra.stageId } : {}), ...(extra.keys ? fingerPayload(extra.keys) : {}),
     });
     return 'sent';
   } catch {

@@ -1,14 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { accuracy, isComplete, matchProgress, speed, stars } from '../src/lib/score';
-import { romanize } from '../src/lib/romanize';
-import { UNITS } from '../src/data/curriculum';
+import { STAGES } from '../src/data/stages';
 
 const mem: Record<string, string> = {};
 (globalThis as any).localStorage = {
   getItem: (k: string) => (k in mem ? mem[k] : null),
   setItem: (k: string, v: string) => void (mem[k] = v),
 };
-const { markStep, isUnlocked, isUnitComplete, resumeTarget } = await import('../src/lib/progress');
+const { markStage, isStageOpen, currentStage, loadDrill } = await import('../src/lib/drill');
 
 beforeEach(() => { for (const k of Object.keys(mem)) delete mem[k]; });
 
@@ -29,23 +28,18 @@ describe('score', () => {
   });
 });
 
-describe('romanize', () => {
-  it('returns a non-empty reading aid for Hangul', () => {
-    expect(romanize('가')).toBe('ga');
-    expect(romanize('한글').length).toBeGreaterThan(0);
-  });
-});
-
-describe('progress', () => {
-  it('locks unit 2 until unit 1 test passes, keeps best score', () => {
-    let p = markStep(UNITS[0].id, 'test', 70, false);
-    expect(isUnlocked(p, UNITS[1])).toBe(false);
-    p = markStep(UNITS[0].id, 'test', 90, true);
-    p = markStep(UNITS[0].id, 'test', 50, false);
-    expect(p[UNITS[0].id].test).toMatchObject({ score: 90, pass: true });
-    expect(isUnitComplete(p, UNITS[0])).toBe(true);
-    expect(isUnlocked(p, UNITS[1])).toBe(true);
-    expect(resumeTarget(p).unit.id).toBe(UNITS[1].id);
+describe('drill progress', () => {
+  it('locks stage 2 until stage 1 passes, keeps the best round', () => {
+    const [a, b] = STAGES;
+    let r = markStage(a, a.minCpm + 10, a.minAcc - 5);
+    expect(r.passed).toBe(false);
+    expect(isStageOpen(r.progress, b)).toBe(false);
+    r = markStage(a, a.minCpm + 20, a.minAcc + 5);
+    r = markStage(a, a.minCpm - 30, 50);
+    expect(r.passed).toBe(false);
+    expect(loadDrill()[a.id]).toMatchObject({ bestCpm: a.minCpm + 20, bestAcc: a.minAcc + 5, passed: true });
+    expect(isStageOpen(loadDrill(), b)).toBe(true);
+    expect(currentStage(loadDrill())?.id).toBe(b.id);
   });
 });
 
