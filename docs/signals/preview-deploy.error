@@ -1,0 +1,7 @@
+막힌 단계: preview-deploy
+오류 문구: `npx firebase projects:list` → "Error: Failed to authenticate, have you run firebase login?" (2026-11-20). 지시대로 로그인·토큰 생성은 시도하지 않음.
+Firebase 인증 없음, 봇이 박스에서 미리보기 배포 필요. 정확한 명령(저장소 루트, 브랜치 claude/overhaul-1120, VITE_FIREBASE_* 를 넣지 않은 샘플 모드 빌드):
+  git checkout claude/overhaul-1120 && npm ci
+  env -u VITE_FIREBASE_API_KEY -u VITE_FIREBASE_PROJECT_ID -u VITE_FIREBASE_APP_ID -u VITE_FIREBASE_AUTH_DOMAIN -u VITE_USE_EMULATORS npm run build
+  npx firebase hosting:channel:deploy overhaul-1120 --project starroad-hangul-school --expires 7d
+확인: 빌드 결과 #/class 화면이 "여기서는 반 서버가 연결되어 있지 않아요"(예시 데이터)로 나오면 샘플 모드. .env.local 이 있으면 빌드 전에 치워 둘 것.
