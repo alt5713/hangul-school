@@ -1,0 +1,21 @@
+# STARROAD Hangul School
+
+> A free, browser-based Korean typing practice tool for learners and language-institute classes. Teachers create a class with a 6-character code and see each student's progress in one view.
+
+## Key facts
+- Typing practice is free; no payment is taken. Some teacher tools (several classes per teacher, CSV export, assigned texts, weekly report) are shown as "Pro (coming soon)".
+- Practice order: key positions in 16 stages, then words, short sentences, long texts and typing games.
+- Class: a teacher signs in with a Google or email account and creates a class; students join as guests with the class code and a nickname (no real name needed).
+- Teacher view: each student's current stage (1-16), last speed and accuracy, best speed, rounds, last practice date, students idle for 7+ days, class average, weakest finger.
+- Interface languages: English, Korean, Japanese, Chinese. No installation.
+- Practice texts are written by StarRoad, so there are no copyright issues with song lyrics or books.
+
+## Pages
+- [App](https://starroad-hangul-school.web.app/): start practising or open the Class page (https://starroad-hangul-school.web.app/#/class)
+- [Teacher guide](https://starroad-hangul-school.web.app/teachers.html): create a class in 3 steps, what the teacher sees (English and Korean)
+
+## Publisher
+- StarRoad (Jehwan Lee), https://alt5713.com/ . Other tools: Korean Saju (https://saju.alt5713.com/), Tiny Dash (https://game.alt5713.com/tiny-dash/)
+
+## 한국어 요약
+한글 타자 연습 도구입니다. 자리 연습 16단계 → 낱말 → 짧은 글 → 긴 글 → 게임. 선생님이 6자리 반 코드로 반을 만들면 학생은 닉네임으로 가입하고, 선생님은 학생별 진도·타수·정확도를 한 화면에서 봅니다. 무료, 설치 없음.
