@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://starroad-hangul-school.web.app/sitemap.xml
