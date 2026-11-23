@@ -36,6 +36,7 @@ export function DrillListPage() {
       <p className="lead">
         {L('Home row first, then the top row, the bottom row and Shift. One finger at a time. Pass a stage to open the next one.', '기본자리부터 윗줄, 아랫줄, Shift 순서로 손가락 하나씩 익혀요. 단계를 통과하면 다음 단계가 열려요.')}
       </p>
+      <p className="small muted">{L('Already know where the keys are?', '자판 위치를 이미 알아요?')} <a href="#/practice" data-testid="skip-to-practice">{L('Go straight to words and sentences →', '바로 낱말·문장 연습으로 →')}</a></p>
       <p className="small muted">{trf(lang, '{done} of {n} stages passed', '{n}단계 중 {done}단계 통과', { done: passedCount(p), n: STAGES.length })}</p>
       {cur && (
         <p><a className="btn primary" href={`#/drill/${cur.id}`} data-testid="drill-continue">{cur.no === 1 ? L('Start stage 1', '1단계 시작') : trf(lang, 'Continue: stage {no}', '이어 하기: {no}단계', { no: cur.no })} · {loc(cur.title, lang)}</a></p>
