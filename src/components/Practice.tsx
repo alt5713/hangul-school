@@ -8,6 +8,9 @@ import { useLang, loc, tr } from '../lib/i18n';
 import { Keyboard } from './Keyboard';
 import { KeystrokeFX, type KeystrokeFXHandle } from './KeystrokeFX';
 import { playTypingSound } from '../lib/sound';
+import { guideFor } from '../lib/guide';
+import { loadPrefs, savePrefs, useTouchOnly } from '../lib/prefs';
+import { NextKey } from './NextKey';
 
 interface Props {
   lesson: PracticeSet;
@@ -21,7 +24,7 @@ interface Props {
   onDone: (r: Result, keys: KeyStats) => void;
 }
 
-export function Practice({ lesson, mode, showKeyboard = true, guide = false, preview = 0, onDone }: Props) {
+export function Practice({ lesson, mode, showKeyboard = true, guide: showGuide = false, preview = 0, onDone }: Props) {
   const { t, lang } = useLang();
   const [idx, setIdx] = useState(0);
   const [raw, setRaw] = useState('');
@@ -40,6 +43,8 @@ export function Practice({ lesson, mode, showKeyboard = true, guide = false, pre
   const inputRef = useRef<HTMLInputElement>(null);
   const fxRef = useRef<KeystrokeFXHandle>(null);
   const targetRef = useRef<HTMLDivElement>(null);
+  const touch = useTouchOnly();
+  const [prefs, setPrefs] = useState(loadPrefs);
 
   const item = lesson.items[idx];
   const effJamo = useMemo(() => currentJamo(raw, consumed.current, item.text), [raw, item.text, idx]);
@@ -134,6 +139,18 @@ export function Practice({ lesson, mode, showKeyboard = true, guide = false, pre
   const typedChars = Array.from(value);
   const upcoming = preview > 0 ? lesson.items.slice(idx + 1, idx + 1 + preview) : [];
   const size = chars.length <= 2 ? 'is-key' : chars.length <= 8 ? '' : 'is-long';
+  const guide = guideFor(item.text, value, progress.matched, progress.isError);
+  const hasMeaning = lesson.items.some((i) => i.en);
+  // Phones: the device keyboard is already on screen, so the picture keyboard is off unless the learner turns it on.
+  const kbVisible = showKeyboard && (!touch || prefs.kbTouch);
+  /** Toggle without taking focus from the typing box (that would close the phone keyboard). */
+  const toggle = (key: 'meaning' | 'kbTouch') => ({
+    onPointerDown: (e: { preventDefault: () => void }) => e.preventDefault(),
+    onClick: () => {
+      setPrefs(savePrefs({ [key]: !prefs[key] }));
+      inputRef.current?.focus();
+    },
+  });
 
   return (
     <div className="practice">
@@ -149,15 +166,31 @@ export function Practice({ lesson, mode, showKeyboard = true, guide = false, pre
         <div style={{ width: `${(idx / lesson.items.length) * 100}%` }} />
       </div>
 
+      {(hasMeaning || (showKeyboard && touch)) && (
+        <div className="chips p-opts">
+          {hasMeaning && (
+            <button type="button" className="chip" aria-pressed={prefs.meaning} data-testid="toggle-meaning" {...toggle('meaning')}>
+              {tr(lang, 'Meaning', '뜻 보기')}
+            </button>
+          )}
+          {showKeyboard && touch && (
+            <button type="button" className="chip" aria-pressed={prefs.kbTouch} data-testid="toggle-kb" {...toggle('kbTouch')}>
+              {tr(lang, 'Keyboard picture', '자판 그림')}
+            </button>
+          )}
+        </div>
+      )}
       <div className={`p-card ${progress.isError ? 'is-error' : ''}`}>
         <div className={`p-target ${size}`} lang="ko" ref={targetRef} data-testid="p-target">
           {chars.map((c, i) => {
             const typed = typedChars[i];
             const cls = typed === undefined ? '' : typed === c ? 'ok' : i === typedChars.length - 1 ? 'cur' : 'bad';
-            return <span key={i} className={`ch ${cls}`}>{c}</span>;
+            const back = guide.kind === 'fix' && guide.backTo === i ? 'back' : '';
+            const next = guide.kind === 'space' && guide.slot.charIndex === i ? 'is-next' : '';
+            return <span key={i} className={`ch ${cls} ${c === ' ' ? 'sp' : ''} ${back} ${next}`}>{c}</span>;
           })}
         </div>
-        {item.en && <div className="p-en">{item.en}</div>}
+        {item.en && prefs.meaning && <div className="p-en" data-testid="p-meaning">{item.en}</div>}
         {upcoming.length > 0 && (
           <div className="p-next" lang="ko" aria-hidden="true">
             {upcoming.map((u, i) => <span key={i}>{u.text}</span>)}
@@ -185,10 +218,11 @@ export function Practice({ lesson, mode, showKeyboard = true, guide = false, pre
           aria-describedby="ime-tip"
         />
       </div>
+      <NextKey guide={guide} />
       <p id="ime-tip" className="muted small">{t('imeTip')}</p>
       <p className="sr-only" role="status" lang="ko">{progress.isError ? t('typoHint') : ''}</p>
 
-      {showKeyboard && <Keyboard next={progress.nextJamo} guide={guide} />}
+      {kbVisible && <Keyboard next={guide.kind === 'fix' ? null : progress.nextJamo} backspace={guide.kind === 'fix'} guide={showGuide} />}
     </div>
   );
 }
