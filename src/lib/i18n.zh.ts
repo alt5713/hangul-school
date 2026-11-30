@@ -377,5 +377,7 @@ export const ZH: Record<string, string> = {
   "Words with no exact match in other languages, with meanings and short example sentences.": "在其他语言中找不到完全对应的词,配有释义和简短例句。",
   "Nature and weather": "自然与天气",
   "Heart and people": "心与人",
-  "Meanings and example sentences written by StarRoad for this app": "释义和例句由StarRoad为本应用撰写"
+  "Meanings and example sentences written by StarRoad for this app": "释义和例句由StarRoad为本应用撰写",
+  "Seasons and time of day": "季节与一天",
+  "Everyday life together": "一起生活的日常"
 };

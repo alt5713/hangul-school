@@ -377,5 +377,7 @@ export const JA: Record<string, string> = {
   "Words with no exact match in other languages, with meanings and short example sentences.": "ほかの言語にぴったりの言葉がない単語を、意味と短い例文と一緒に打ってみましょう。",
   "Nature and weather": "自然と天気",
   "Heart and people": "心と人",
-  "Meanings and example sentences written by StarRoad for this app": "意味の説明と例文はStarRoadがこのアプリのために書いたものです"
+  "Meanings and example sentences written by StarRoad for this app": "意味の説明と例文はStarRoadがこのアプリのために書いたものです",
+  "Seasons and time of day": "季節と一日",
+  "Everyday life together": "ともに暮らす日々"
 };

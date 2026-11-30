@@ -61,6 +61,38 @@ export const BEAUTIFUL_SETS: BeautifulSet[] = [
       b('마중', '오는 사람을 맞으러 나가는 일', 'going out to meet someone who is arriving', '공항으로 친구를 마중 나갔어요', 'I went to the airport to meet my friend.'),
     ],
   },
+  {
+    id: 'b3', source: SOURCE, written: WRITTEN,
+    title: { en: 'Seasons and time of day', ko: '계절과 하루' },
+    words: [
+      b('봄볕', '봄에 따스하게 내리쬐는 햇볕', 'warm spring sunshine', '봄볕이 따뜻해서 밖에 나가고 싶어요', 'The spring sun is so warm that I want to go outside.'),
+      b('첫눈', '그해 겨울에 처음으로 내리는 눈', 'the first snow of the winter', '첫눈이 오면 같이 만나요', 'Let’s meet when the first snow falls.'),
+      b('함박눈', '굵고 탐스럽게 펑펑 내리는 눈', 'big, fluffy snowflakes falling thickly', '아침부터 함박눈이 펑펑 내려요', 'Big, fluffy snow has been falling since morning.'),
+      b('가랑비', '가늘게 조용히 내리는 비', 'a fine, quiet drizzle', '가랑비가 조용히 내리고 있어요', 'A fine drizzle is falling quietly.'),
+      b('장마', '여름에 여러 날 이어서 내리는 비, 또는 그런 때', 'the long summer rainy season', '장마가 시작돼서 우산을 챙겼어요', 'The rainy season has started, so I took an umbrella.'),
+      b('무더위', '습기가 많아 찌는 듯이 견디기 힘든 더위', 'hot, sticky, stifling summer heat', '무더위에는 물을 자주 마셔요', 'In the sticky heat, I drink water often.'),
+      b('단풍', '가을에 나뭇잎이 붉고 노랗게 물드는 것', 'leaves turning red and yellow in autumn', '주말에 단풍 구경을 갔어요', 'I went to see the autumn leaves at the weekend.'),
+      b('해돋이', '해가 막 솟아오르는 때, 또는 그 모습', 'the moment the sun comes up', '새해 첫날 바다에서 해돋이를 봤어요', 'I watched the sun rise over the sea on New Year’s Day.'),
+      b('땅거미', '해가 진 뒤 주위가 어둑어둑해지는 때', 'the gathering darkness just after sunset', '땅거미가 지면 집에 돌아가요', 'When dusk falls, I go back home.'),
+      b('어스름', '빛이 조금 남아 어둑한 상태', 'the dim half-light at dusk or dawn', '저녁 어스름에 가로등이 켜졌어요', 'The street lights came on in the evening half-light.'),
+    ],
+  },
+  {
+    id: 'b4', source: SOURCE, written: WRITTEN,
+    title: { en: 'Everyday life together', ko: '함께 사는 생활' },
+    words: [
+      b('우리', '나를 포함한 여러 사람. 한국어에서는 내 집이나 내 가족을 말할 때도 쓴다', '“we / our”; Koreans also say it for “my” home or family', '우리 엄마는 요리를 잘해요', 'My mum is a good cook.'),
+      b('손맛', '음식을 만드는 사람의 솜씨에서 나오는 맛', 'the special taste that comes from the cook’s own hands', '할머니 손맛이 그리워요', 'I miss the taste of my grandma’s cooking.'),
+      b('덤', '물건을 살 때 값에 더해 조금 더 얹어 주는 것', 'a little extra the seller adds for free', '시장에서 사과 하나를 덤으로 받았어요', 'At the market I got one more apple for free.'),
+      b('끼니', '아침, 점심, 저녁처럼 때를 맞춰 먹는 밥', 'a meal eaten at its usual time', '바빠도 끼니는 거르지 마세요', 'Even when you are busy, do not skip meals.'),
+      b('나들이', '집을 떠나 가까운 곳에 잠시 다녀오는 일', 'a short outing not far from home', '날씨가 좋아서 가족과 나들이를 갔어요', 'The weather was nice, so we went on a family outing.'),
+      b('살림', '한 집안을 꾸려 가는 일', 'running a household', '혼자 살림을 하니 할 일이 많아요', 'Running a home on my own, I have a lot to do.'),
+      b('품앗이', '힘든 일을 서로 번갈아 거들어 주는 일', 'taking turns helping each other with hard work', '이웃끼리 품앗이로 김장을 했어요', 'The neighbours took turns helping each other make kimchi.'),
+      b('소꿉친구', '아주 어릴 때부터 함께 놀며 자란 친구', 'a friend you have played with since early childhood', '소꿉친구와 지금도 자주 만나요', 'I still often meet my childhood friend.'),
+      b('고즈넉하다', '조용하고 아늑하다', 'quiet, still and peaceful', '산속 절이 참 고즈넉해요', 'The temple in the mountains is very quiet and peaceful.'),
+      b('한가위', '음력 팔월 보름날, 추석', 'Chuseok, the autumn harvest full-moon holiday', '한가위에는 온 가족이 모여요', 'At Chuseok the whole family gets together.'),
+    ],
+  },
 ];
 
 export const getBeautiful = (id: string) => BEAUTIFUL_SETS.find((s) => s.id === id);

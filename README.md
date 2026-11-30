@@ -42,7 +42,7 @@ No lyrics, textbooks, TOPIK papers or web text. `tests/texts.test.ts` enforces t
 
 ## Unfamiliar, beautiful Korean words (`src/data/beautiful.ts`)
 
-20 words in two sets (nature and weather · heart and people), e.g. 윤슬, 여우비, 시나브로, 설렘, 눈치. Meanings are StarRoad's own short explanations
+40 words in four sets (nature and weather · heart and people · seasons and time of day · everyday life together), e.g. 윤슬, 여우비, 시나브로, 설렘, 눈치. Meanings are StarRoad's own short explanations
 (not copied from a dictionary); example sentences are original (AI draft, 2026-11-30, before human review). `tests/beautiful.test.ts` checks that each example uses its word.
 
 ## Develop

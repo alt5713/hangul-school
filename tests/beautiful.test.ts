@@ -7,7 +7,7 @@ const all = BEAUTIFUL_SETS.flatMap((s) => s.words);
 
 describe('낯설고 예쁜 우리말', () => {
   it('every word has a Korean and an English meaning and a short example, and words are not repeated', () => {
-    expect(all.length).toBeGreaterThanOrEqual(20);
+    expect(all.length).toBeGreaterThanOrEqual(40);
     expect(new Set(all.map((w) => w.word)).size).toBe(all.length);
     for (const w of all) {
       for (const f of [w.ko, w.en, w.example, w.exampleEn]) expect(f.trim().length, w.word).toBeGreaterThan(0);
