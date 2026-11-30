@@ -14,6 +14,12 @@ export function PracticeListPage() {
       <p className="kicker">{L('TYPING PRACTICE', '글 연습')}</p>
       <h1>{L('Words, short sentences, long texts', '낱말 · 짧은 글 · 긴 글')}</h1>
       <p className="lead">{L('Each list goes from easy to hard: no final consonants, then final consonants, then double finals and Shift letters.', '목록마다 쉬운 것부터: 받침 없음 → 받침 → 겹받침·쌍자음 순서예요.')}</p>
+      <a className="hub-card cta beautiful-cta" href="#/beautiful" data-testid="beautiful-link">
+        <p className="kicker">{L('NEW', '새 코너')}</p>
+        <h2>{L('Unfamiliar, beautiful Korean words', '낯설고 예쁜 우리말')}</h2>
+        <p lang="ko">윤슬 · 여우비 · 시나브로 · 설렘 …</p>
+        <p>{L('Words with no exact match in other languages, with meanings and short example sentences.', '다른 말로 옮기기 어려운 낱말을 뜻과 짧은 예문과 함께 쳐 봐요.')}</p>
+      </a>
       {KINDS.map((k) => (
         <section key={k} aria-labelledby={`k-${k}`}>
           <h2 id={`k-${k}`} style={{ marginTop: 18 }}>{loc(KIND_LABEL[k], lang)}</h2>

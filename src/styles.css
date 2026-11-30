@@ -302,3 +302,14 @@ th { color: var(--muted); font-weight: 600; }
 .nk-space { font-family: var(--font-mono); font-size: 14px; }
 .nk.is-fix { color: var(--bad); }
 .nk.is-fix .nk-key { background: var(--bad); border-color: var(--bad); color: #fff; }
+
+/* 낯설고 예쁜 우리말 */
+.p-note { color: var(--text); font-size: 15px; margin-top: 4px; }
+.beautiful-cta { margin: 8px 0 4px; }
+.word-card { display: grid; gap: 4px; }
+.word-card .wc-word { margin: 0; font-size: 26px; }
+.word-card p { margin: 0; }
+.word-card .wc-ko { color: var(--text); }
+.word-card .wc-en { font-size: 14px; }
+.word-card .wc-ex { color: var(--accent2); margin-top: 6px; }
+.word-card .wc-ex-en { font-size: 13px; }

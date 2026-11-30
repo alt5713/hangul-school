@@ -11,7 +11,7 @@ const LINKS = [
   { to: '/records', en: 'My records', ko: '내 기록' },
   { to: '/class', en: 'Class', ko: '반' },
 ] as const;
-const SECTION_OF: Record<string, string> = { '/words': '/practice', '/short': '/practice', '/long': '/practice', '/classroom': '/class' };
+const SECTION_OF: Record<string, string> = { '/words': '/practice', '/short': '/practice', '/long': '/practice', '/beautiful': '/practice', '/classroom': '/class' };
 
 function SoundToggle() {
   const { lang } = useLang();

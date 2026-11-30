@@ -1,6 +1,7 @@
 # status
 
 ## 진행 상황
+- (2026-11-30) REQ-019: 글 연습에 "낯설고 예쁜 우리말" 코너(#/beautiful, 20낱말, 뜻풀이·예문 직접 작성, 낱말 → 예문 타자). 브랜치 claude/overhaul-1120(main 1ff07f1에서 다시 시작). 뜻풀이·예문 교원 검수 전.
 - (2026-11-22) REQ-017 검색·AI검색 공개 정보 보강(브랜치 claude/seo-geo-1122, Draft PR): canonical·og·JSON-LD·정적 소개(Quick answer·FAQ)·robots·sitemap·llms.txt·teachers.html·og-image. 앱 동작 변경 없음. 테스트 101·tsc·빌드 통과, 배포 전(대표님 승인 대기).
 - (2026-11-20) REQ-016 전면 개편: 어학당용 한글 타자 연습 도구로 다시 만듦(브랜치 claude/overhaul-1120, main 대상 Draft PR). 코스(4레벨·23유닛)·글자·퀴즈·듣기·번역·TOPIK·내 글 삭제. 자리 연습 16단계(손가락별, 통과 기준) → 낱말 → 짧은 글 → 긴 글 → 게임(키 사냥, 낱말 풍선). 타수 = 분당 맞게 친 자모, 정확도 = 맞게 친 자모 ÷ 친 자모. 강사 대시보드(학생별 단계·최근/최고 타수·정확도·마지막 연습·약한 손가락), Pro(준비 중) 표시만.
 - 테스트: npm test 100, test:rules 8, test:e2e 1 통과. Playwright 샘플·에뮬레이터 모드 확인. 실제 IME·실기기·실서버 미검증.

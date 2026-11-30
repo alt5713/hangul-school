@@ -366,5 +366,16 @@ export const ZH: Record<string, string> = {
   "final consonant (받침)": "收音（받침）",
   "vowel {w}, key {i} of {n}": "复合元音 {w} 的 {i}/{n}",
   "vowel": "元音",
-  "first consonant": "初声（首辅音）"
+  "first consonant": "初声（首辅音）",
+  "BEAUTIFUL KOREAN": "美丽的韩语",
+  "Unfamiliar, beautiful Korean words": "陌生而美丽的韩语词",
+  "Korean words for ideas that many languages have no single word for. Read the meaning and an example, then type the word and the sentence.": "这些韩语词表达的概念,在许多语言里很难用一个词说出来。先读意思和例句,再打出单词和句子。",
+  "Beautiful Korean words": "美丽的韩语词",
+  "Type the word, then its example sentence. Turn on “Meaning” to see what it means.": "先打单词,再打例句。打开“显示释义”即可看到意思。",
+  "Type these {n} words and sentences": "打这{n}个单词和例句",
+  "NEW": "新栏目",
+  "Words with no exact match in other languages, with meanings and short example sentences.": "在其他语言中找不到完全对应的词,配有释义和简短例句。",
+  "Nature and weather": "自然与天气",
+  "Heart and people": "心与人",
+  "Meanings and example sentences written by StarRoad for this app": "释义和例句由StarRoad为本应用撰写"
 };
