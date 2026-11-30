@@ -366,5 +366,18 @@ export const JA: Record<string, string> = {
   "final consonant (받침)": "パッチム（받침）",
   "vowel {w}, key {i} of {n}": "二重母音 {w} の {i}/{n}",
   "vowel": "母音",
-  "first consonant": "初声（最初の子音）"
+  "first consonant": "初声（最初の子音）",
+  "BEAUTIFUL KOREAN": "きれいな韓国語",
+  "Unfamiliar, beautiful Korean words": "見慣れないけれど美しい韓国語",
+  "Korean words for ideas that many languages have no single word for. Read the meaning and an example, then type the word and the sentence.": "多くの言語では一語で言い表しにくい韓国語の単語です。意味と例文を読んでから、単語と文を打ってみましょう。",
+  "Beautiful Korean words": "美しい韓国語の単語",
+  "Type the word, then its example sentence. Turn on “Meaning” to see what it means.": "単語を打ってから、続けて例文を打ちます。「意味を表示」をオンにすると意味が表示されます。",
+  "Type these {n} words and sentences": "この{n}語と例文を打つ",
+  "NEW": "新コーナー",
+  "Words with no exact match in other languages, with meanings and short example sentences.": "ほかの言語にぴったりの言葉がない単語を、意味と短い例文と一緒に打ってみましょう。",
+  "Nature and weather": "自然と天気",
+  "Heart and people": "心と人",
+  "Meanings and example sentences written by StarRoad for this app": "意味の説明と例文はStarRoadがこのアプリのために書いたものです",
+  "Seasons and time of day": "季節と一日",
+  "Everyday life together": "ともに暮らす日々"
 };

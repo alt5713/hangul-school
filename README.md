@@ -15,6 +15,7 @@ Not affiliated with or endorsed by Hancom Inc. or Hancom Typing (한컴타자연
 | `#/` | Home: one big button (start / continue key practice), then My records, Join a class, Choose practice |
 | `#/drill`, `#/drill/<id>` | Key-position practice: 16 stages, `n/16` bar, one-line intro, finger-guide keyboard, result line + Next stage |
 | `#/practice`, `#/words/<id>`, `#/short/<id>`, `#/long/<id>` | Words, short sentences, long texts (easy → hard), source and date shown |
+| `#/beautiful`, `#/beautiful/<id>` | Unfamiliar, beautiful Korean words (낯설고 예쁜 우리말): word cards with meaning (Korean + English) and a short example, then type each word and its sentence |
 | `#/games`, `#/games/keys/<row>`, `#/games/balloons/<level>` | Key Sprint (60 s, keys of the chosen rows), Word Balloons (words float up) |
 | `#/records` | Best/last speed, accuracy, per-stage best, mistakes by finger, recent rounds, CSV, delete, instructor "open every stage" switch |
 | `#/class` (`#/classroom`) | Sign in, create a class / join with a 6-character code, teacher dashboard, student view |
@@ -38,6 +39,11 @@ One finger map (`src/lib/fingers.ts`) drives the keyboard colours, the "next key
 
 Original texts written for this app by StarRoad (AI draft, 2026-11-20, before human review): 3 word lists, 3 short-sentence sets, 4 long texts.
 No lyrics, textbooks, TOPIK papers or web text. `tests/texts.test.ts` enforces the difficulty levels (no final consonant / final consonant / double finals).
+
+## Unfamiliar, beautiful Korean words (`src/data/beautiful.ts`)
+
+40 words in four sets (nature and weather · heart and people · seasons and time of day · everyday life together), e.g. 윤슬, 여우비, 시나브로, 설렘, 눈치. Meanings are StarRoad's own short explanations
+(not copied from a dictionary); example sentences are original (AI draft, 2026-11-30, before human review). `tests/beautiful.test.ts` checks that each example uses its word.
 
 ## Develop
 

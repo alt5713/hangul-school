@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { STAGES, getStage } from '../data/stages';
 import { KIND_LABEL, getText } from '../data/texts';
+import { getBeautiful } from '../data/beautiful';
 import { LevelCard } from '../components/LevelCard';
 import { Keyboard } from '../components/Keyboard';
 import { clearDrill, loadDrill, loadSettings, saveSettings } from '../lib/drill';
@@ -16,6 +17,8 @@ export function lessonLabel(id: string, lang: Lang) {
     const s = getStage(sid);
     if (s) return `${tr(lang, 'Keys', '자리')} ${s.no}. ${loc(s.title, lang)}`;
   }
+  const bs = kind === 'beautiful' ? getBeautiful(sid) : undefined;
+  if (bs) return `${tr(lang, 'Beautiful Korean words', '낯설고 예쁜 우리말')} · ${loc(bs.title, lang)}`;
   const t = getText(kind, sid);
   if (t) return `${loc(KIND_LABEL[t.kind], lang)} · ${loc(t.title, lang)}`;
   return tr(lang, 'Earlier course', '이전 코스 기록');

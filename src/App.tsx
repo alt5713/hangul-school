@@ -5,6 +5,7 @@ import { KeyboardPage } from './pages/KeyboardPage';
 import { ClassPage } from './pages/ClassPage';
 import { DrillListPage, DrillPage } from './pages/DrillPage';
 import { PracticeListPage, TextPracticePage } from './pages/TextPracticePage';
+import { BeautifulListPage, BeautifulPracticePage } from './pages/BeautifulPage';
 import { RecordsPage } from './pages/RecordsPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { StartPage } from './pages/StartPage';
@@ -50,6 +51,8 @@ export default function App() {
   if (section === 'drill' && arg) page = <DrillPage key={arg} id={arg} />;
   else if (section === 'drill') page = <DrillListPage />;
   else if (section === 'practice') page = <PracticeListPage />;
+  else if (section === 'beautiful' && arg) page = <BeautifulPracticePage key={arg} id={arg} />;
+  else if (section === 'beautiful') page = <BeautifulListPage />;
   else if ((section === 'words' || section === 'short' || section === 'long') && arg) page = <TextPracticePage key={route} kind={section} id={arg} />;
   else if (section === 'games' && arg) page = <GamePlayPage key={route} mode={arg} arg={arg2} />;
   else if (section === 'games') page = <GamesPage />;

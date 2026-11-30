@@ -190,6 +190,7 @@ export function Practice({ lesson, mode, showKeyboard = true, guide: showGuide =
             return <span key={i} className={`ch ${cls} ${c === ' ' ? 'sp' : ''} ${back} ${next}`}>{c}</span>;
           })}
         </div>
+        {item.note && prefs.meaning && <div className="p-note" lang="ko" data-testid="p-note">{item.note}</div>}
         {item.en && prefs.meaning && <div className="p-en" data-testid="p-meaning">{item.en}</div>}
         {upcoming.length > 0 && (
           <div className="p-next" lang="ko" aria-hidden="true">
