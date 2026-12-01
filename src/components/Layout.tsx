@@ -1,5 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { TRIAL_EVENT, clearTrialNotice, endTrial, getTrialNotice, isTrialActive } from '../lib/trial';
+import { useState, type ReactNode } from 'react';
 import { LANGS, tr, useLang } from '../lib/i18n';
 import { ensureAudio, getSound, playTypingSound, updateSound } from '../lib/sound';
 
@@ -30,14 +29,6 @@ function SoundToggle() {
 
 export function Layout({ route, children }: { route: string; children: ReactNode }) {
   const { t, lang, setLang } = useLang();
-  const [, bump] = useState(0);
-  useEffect(() => {
-    const f = () => bump((n) => n + 1);
-    window.addEventListener(TRIAL_EVENT, f);
-    return () => window.removeEventListener(TRIAL_EVENT, f);
-  }, []);
-  const trial = isTrialActive();
-  const notice = getTrialNotice();
   const L = (en: string, ko: string) => tr(lang, en, ko);
   const section = '/' + (route.split('/')[1] ?? '');
   const current = SECTION_OF[section] ?? section;
@@ -58,20 +49,6 @@ export function Layout({ route, children }: { route: string; children: ReactNode
           </div>
           </div>
         </div>
-        {trial && (
-          <div className="sr-trial" role="status">
-            <span>{L('Trial mode: every stage is open', '체험 모드: 모든 단계가 열려 있어요')}</span>
-            <button type="button" onClick={endTrial}>{L('Turn off', '체험 끄기')}</button>
-          </div>
-        )}
-        {!trial && notice && (
-          <div className="sr-trial" role="status">
-            <span>{notice === 'expired'
-              ? L('This trial link has expired.', '이 체험 링크는 기간이 끝났어요.')
-              : L('That trial code is not valid.', '체험 코드가 올바르지 않아요.')}</span>
-            <button type="button" onClick={clearTrialNotice}>{L('Dismiss', '닫기')}</button>
-          </div>
-        )}
         <nav className="sr-nav" aria-label="Main">
           <ul>
             {LINKS.map((l) => (

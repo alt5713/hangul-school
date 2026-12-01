@@ -1,7 +1,6 @@
 /** Key-position drill progress (hs.drill.v1) and the instructor's "open every stage" switch (hs.settings.v1). */
 import { STAGES, passes, type Stage } from '../data/stages';
 import { reportStorage } from './health';
-import { isTrialActive } from './trial';
 
 export interface StageRec {
   bestCpm: number;
@@ -58,7 +57,7 @@ export function markStage(stage: Stage, cpm: number, acc: number) {
 }
 
 export function isStageOpen(p: DrillProgress, s: Stage, settings: Settings = loadSettings()) {
-  if (settings.unlockAll || isTrialActive()) return true;
+  if (settings.unlockAll) return true;
   const i = STAGES.findIndex((x) => x.id === s.id);
   return i <= 0 || !!p[STAGES[i - 1].id]?.passed;
 }

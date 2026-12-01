@@ -12,7 +12,6 @@ import { StartPage } from './pages/StartPage';
 import { ErrorBoundary, NotFound, Notices, Retired } from './components/Notices';
 import { GamePlayPage, GamesPage } from './pages/GamesPage';
 import { useLang } from './lib/i18n';
-import { TRIAL_EVENT } from './lib/trial';
 
 const RETIRED = new Set(['course', 'lessons', 'unit', 'syllabus', 'letters', 'build', 'listen', 'topik', 'mytext', 'mine']);
 
@@ -24,12 +23,6 @@ function currentRoute() {
 export default function App() {
   const [route, setRoute] = useState(currentRoute);
   const { lang } = useLang();
-  const [trialTick, setTrialTick] = useState(0);
-  useEffect(() => {
-    const f = () => setTrialTick((n) => n + 1);
-    window.addEventListener(TRIAL_EVENT, f);
-    return () => window.removeEventListener(TRIAL_EVENT, f);
-  }, []);
 
   useEffect(() => {
     const onHash = () => {
@@ -67,6 +60,6 @@ export default function App() {
 
   return <Layout route={route}>
       <Notices />
-      <ErrorBoundary key={`${route}|${trialTick}`}>{page}</ErrorBoundary>
+      <ErrorBoundary key={route}>{page}</ErrorBoundary>
     </Layout>;
 }

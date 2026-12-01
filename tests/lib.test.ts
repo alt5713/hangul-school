@@ -73,3 +73,15 @@ describe('level / xp', () => {
     expect(b).toMatchObject({ newBest: false, streak: 2 });
   });
 });
+
+describe('instructor switch', () => {
+  it('"open every stage" opens later stages on this device; an old trial-link flag no longer does', async () => {
+    const { saveSettings } = await import('../src/lib/drill');
+    mem['hs.trial.v1'] = JSON.stringify({ on: true });
+    expect(isStageOpen({}, STAGES[5])).toBe(false);
+    saveSettings({ unlockAll: true });
+    expect(isStageOpen({}, STAGES[5])).toBe(true);
+    saveSettings({ unlockAll: false });
+    expect(isStageOpen({}, STAGES[5])).toBe(false);
+  });
+});
