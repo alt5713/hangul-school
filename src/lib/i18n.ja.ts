@@ -374,5 +374,14 @@ export const JA: Record<string, string> = {
   "Heart and people": "心と人",
   "Meanings and example sentences written by StarRoad for this app": "意味の説明と例文はStarRoadがこのアプリのために書いたものです",
   "Seasons and time of day": "季節と一日",
-  "Everyday life together": "ともに暮らす日々"
+  "Everyday life together": "ともに暮らす日々",
+  "Usage statistics": "利用統計",
+  "May we count visits with Google Analytics? It uses cookies and shows us which countries use this site. What you type is never sent.": "Google Analyticsで訪問数を数えてもよいですか? Cookieを使い、どの国で使われているかが分かります。入力した文字は送信されません。",
+  "Details": "詳しく",
+  "No thanks": "いいえ",
+  "Allow": "許可する",
+  "Usage statistics (only if you allow it): Google Analytics sets cookies and receives the pages you open, your browser and device type, and your approximate location (country and city, worked out from your IP address). Google processes this outside Korea. What you type, your nickname and your email are not sent to it.": "利用統計(許可した場合のみ): Google AnalyticsがCookieを保存し、開いた画面、ブラウザと端末の種類、おおよその位置(IPアドレスから推定した国と都市)を受け取ります。この情報はGoogleが韓国の外で処理します。入力した文字、ニックネーム、メールアドレスは送信されません。",
+  "Usage statistics are on.": "利用統計はオンです。",
+  "Usage statistics are off.": "利用統計はオフです。",
+  "Turn off": "オフにする"
 };

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { LANGS, tr, useLang } from '../lib/i18n';
+import { ConsentBanner } from './ConsentBanner';
 import { ensureAudio, getSound, playTypingSound, updateSound } from '../lib/sound';
 
 const LINKS = [
@@ -65,6 +66,7 @@ export function Layout({ route, children }: { route: string; children: ReactNode
         <p className="sr-copy">{t('footer')} · <a href="#/keyboard">{L('Keyboard and fingers', '자판·손가락 표')}</a> · <a href="#/start">{L('For language institutes', '어학당 안내')}</a> · <a href="#/privacy">{L('Privacy (draft)', '개인정보 안내(초안)')}</a></p>
         <p className="sr-copy" data-testid="not-affiliated">{L('Not affiliated with or endorsed by Hancom Inc. or Hancom Typing (한컴타자연습).', '한컴타자연습, 한글과컴퓨터와 제휴하거나 승인받은 서비스가 아닙니다.')}</p>
       </footer>
+      <ConsentBanner />
     </>
   );
 }

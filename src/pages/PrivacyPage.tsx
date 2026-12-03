@@ -1,8 +1,10 @@
 import { useLang, tr } from '../lib/i18n';
+import { analyticsId, setConsent, useConsent } from '../lib/analytics';
 
 /** Draft privacy notice. Describes what the current code does; it is not legal advice and has not been reviewed. */
 export function PrivacyPage() {
   const { lang } = useLang();
+  const consent = useConsent();
   const L = (en: string, ko: string) => tr(lang, en, ko);
   return (
     <>
@@ -24,8 +26,19 @@ export function PrivacyPage() {
         <ul>
           <li>{L('Fonts are downloaded from public CDNs (your IP address is visible to them).', '글꼴은 공개 CDN에서 내려받아요(그쪽에서 접속 IP가 보여요).')}</li>
           <li>{L('Class (only if the site owner has set up the class server): email for teachers or optional student sign-in, nickname and typing statistics (speed, accuracy, key-position stage, mistakes per finger), stored in Firebase in Seoul. Other students never see emails.', '반(사이트 운영자가 반 서버를 연결한 경우에만): 교사 또는 선택 가입 학생의 이메일, 닉네임, 타자 기록(타수, 정확도, 자리 연습 단계, 손가락별 오타)이 서울 리전 Firebase에 저장돼요. 다른 학생에게 이메일은 보이지 않아요.')}</li>
+          <li>{L('Usage statistics (only if you allow it): Google Analytics sets cookies and receives the pages you open, your browser and device type, and your approximate location (country and city, worked out from your IP address). Google processes this outside Korea. What you type, your nickname and your email are not sent to it.', '이용 통계(허용한 경우에만): Google Analytics가 쿠키를 저장하고, 연 화면, 브라우저·기기 종류, 대략적인 위치(IP 주소로 추정한 나라와 도시)를 받아요. 이 정보는 Google이 한국 밖에서 처리해요. 입력한 글, 닉네임, 이메일은 보내지 않아요.')}</li>
         </ul>
       </section>
+
+      {analyticsId && (
+        <section className="card">
+          <h2>{L('Usage statistics', '이용 통계')}</h2>
+          <p>{consent === 'granted' ? L('Usage statistics are on.', '이용 통계가 켜져 있어요.') : L('Usage statistics are off.', '이용 통계가 꺼져 있어요.')}</p>
+          {consent === 'granted'
+            ? <button type="button" className="btn sm ghost" onClick={() => setConsent('denied')}>{L('Turn off', '끄기')}</button>
+            : <button type="button" className="btn sm ghost" onClick={() => setConsent('granted')}>{L('Allow', '허용')}</button>}
+        </section>
+      )}
 
       <section className="card">
         <h2>{L('Not done yet', '아직 없는 것')}</h2>

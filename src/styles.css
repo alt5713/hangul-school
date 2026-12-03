@@ -51,6 +51,9 @@ h2 { font-size: 20px; margin: 0 0 10px; }
 .sr-crumb a { color: inherit; }
 .sr-footer { max-width: 960px; margin: 24px auto 0; padding: 20px 16px 32px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 .sr-footer p { margin: 4px 0; }
+.consent { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 6; max-width: 720px; margin: 0 auto; background: #fffbeb; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15); font-size: 14px; }
+.consent p { margin: 0 0 10px; }
+.consent .row { justify-content: flex-end; }
 .sr-notice { color: var(--text); font-weight: 600; }
 .sr-copy { font-size: 13px; }
 @media (min-width: 760px) { h1 { font-size: 36px; } main { padding-top: 32px; } }
