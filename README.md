@@ -50,7 +50,7 @@ No lyrics, textbooks, TOPIK papers or web text. `tests/texts.test.ts` enforces t
 ```bash
 npm ci
 npm run dev        # http://localhost:5173
-npm test           # vitest: stages, texts, fingers, scoring, flow, games, class logic, ranking, i18n, sound
+npm test           # vitest: stages, texts, fingers, scoring, flow, games, class logic, ranking, i18n, sound, analytics consent
 npx tsc --noEmit
 npm run build      # type-check + production build into dist/
 npm run test:rules # Firestore rules on the emulator (needs Java)
@@ -58,6 +58,13 @@ npm run test:e2e   # Auth + Functions + Firestore emulators (needs Java)
 ```
 
 Static site (hash routing, relative base) on Firebase Hosting (`firebase.json`, manual GitHub Actions "Deploy to Firebase"). `vercel.json` is left over from the earlier Vercel deploy.
+
+## Usage statistics (GA4, opt-in)
+
+Set `VITE_GA_MEASUREMENT_ID` (`G-...`; GitHub Actions variable for the deploy workflow, `.env.local` for local runs) to turn it on.
+First-time visitors see a consent banner; Google Analytics loads only after **Allow** (`src/lib/analytics.ts`, `src/components/ConsentBanner.tsx`).
+The choice is kept in `hs.analytics.v1` and can be changed on the Privacy page; turning it off disables GA and deletes its `_ga*` cookies.
+Google signals and ad personalisation are off. Without the variable no analytics code runs and no banner shows.
 
 ## Class (backend)
 

@@ -16,7 +16,7 @@ const FILES = [
   'pages/Home', 'pages/BeautifulPage', 'pages/DrillPage', 'pages/TextPracticePage', 'pages/RecordsPage', 'pages/GamesPage', 'pages/ClassPage',
   'pages/StartPage', 'pages/KeyboardPage', 'pages/PrivacyPage', 'components/Practice', 'components/PracticeRunner',
   'components/Keyboard', 'components/Notices', 'components/GameResult', 'components/GameStatus', 'components/LevelCard',
-  'components/Layout', 'components/ProBadge', 'components/KeySprint', 'components/WordBalloons', 'components/NextKey',
+  'components/Layout', 'components/ConsentBanner', 'components/ProBadge', 'components/KeySprint', 'components/WordBalloons', 'components/NextKey',
 ];
 const unq = (lit: string) => lit.slice(1, -1).replace(/\\'/g, "'").replace(/\\"/g, '"');
 function inlineStrings() {

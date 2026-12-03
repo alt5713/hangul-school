@@ -374,5 +374,14 @@ export const ZH: Record<string, string> = {
   "Heart and people": "心与人",
   "Meanings and example sentences written by StarRoad for this app": "释义和例句由StarRoad为本应用撰写",
   "Seasons and time of day": "季节与一天",
-  "Everyday life together": "一起生活的日常"
+  "Everyday life together": "一起生活的日常",
+  "Usage statistics": "使用统计",
+  "May we count visits with Google Analytics? It uses cookies and shows us which countries use this site. What you type is never sent.": "可以用 Google Analytics 统计访问量吗？它会使用 Cookie，让我们了解哪些国家在使用本网站。你输入的内容不会被发送。",
+  "Details": "详情",
+  "No thanks": "不用了",
+  "Allow": "允许",
+  "Usage statistics (only if you allow it): Google Analytics sets cookies and receives the pages you open, your browser and device type, and your approximate location (country and city, worked out from your IP address). Google processes this outside Korea. What you type, your nickname and your email are not sent to it.": "使用统计(仅在你允许时)：Google Analytics 会保存 Cookie，并接收你打开的页面、浏览器和设备类型，以及大致位置(根据 IP 地址推测的国家和城市)。这些信息由 Google 在韩国境外处理。你输入的内容、昵称和电子邮箱不会发送给它。",
+  "Usage statistics are on.": "使用统计已开启。",
+  "Usage statistics are off.": "使用统计已关闭。",
+  "Turn off": "关闭"
 };
