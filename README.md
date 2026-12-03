@@ -50,7 +50,7 @@ No lyrics, textbooks, TOPIK papers or web text. `tests/texts.test.ts` enforces t
 ```bash
 npm ci
 npm run dev        # http://localhost:5173
-npm test           # vitest: stages, texts, fingers, scoring, flow, games, class logic, ranking, i18n, trial, sound
+npm test           # vitest: stages, texts, fingers, scoring, flow, games, class logic, ranking, i18n, sound
 npx tsc --noEmit
 npm run build      # type-check + production build into dist/
 npm run test:rules # Firestore rules on the emulator (needs Java)
@@ -100,11 +100,6 @@ Checked with key events plus composed text in Playwright; a real OS Korean IME a
 
 Skip link, landmarks, `aria-current`/`aria-pressed`, focus rings, reduced motion, `<html lang>` follows the UI language, the typing input announces its target and flags mismatches.
 Checked at 390 px width with no horizontal scroll. Not checked with a real screen reader.
-
-## Trial link (interviews)
-
-`https://starroad-hangul-school.web.app/?trial=<code>` opens every key-position stage in that browser until "Turn off" or 2026-12-31 23:59 KST.
-Codes come from `VITE_TRIAL_CODES` (build time, GitHub Actions Variable). Stored in `hs.trial.v1`, separate from the instructor switch (`hs.settings.v1`).
 
 ## Typing sound
 
