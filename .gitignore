@@ -5,3 +5,6 @@ dist
 .env.local
 functions/lib
 functions/node_modules
+functions/.env.demo-hangul-school
+functions/.secret.local
+firestore-debug.log

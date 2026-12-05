@@ -36,6 +36,7 @@ export function StartPage() {
 
       <h2 style={{ marginTop: 20 }}>{L('Pro for institutes', '기관용 Pro')} <ProBadge /></h2>
       <p className="muted small">{L('Planned paid features for institutes. There is no payment yet: features marked “available now” can be used for free during the preview.', '기관용 유료 기능 후보예요. 아직 결제는 없고, "지금 사용 가능" 표시 기능은 미리보기 기간에 무료로 쓸 수 있어요.')}</p>
+      <p className="row"><a className="btn primary" href="#/pro" data-testid="pro-link">{L('See Pro passes (test payments)', 'Pro 이용권 보기 (테스트 결제)')}</a></p>
       <ul className="hub-grid" data-testid="pro-list">
         {pro.map(([a, b, now]) => (
           <li key={a}>

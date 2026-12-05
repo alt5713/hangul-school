@@ -53,6 +53,9 @@ jobs:
           VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
           VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
           VITE_GA_MEASUREMENT_ID: ${{ vars.VITE_GA_MEASUREMENT_ID }}
+          # Pro passes, test mode (REQ-022). Optional: empty keeps the pay buttons off.
+          VITE_TOSS_CLIENT_KEY: ${{ vars.VITE_TOSS_CLIENT_KEY }}
+          VITE_PAYPAL_ENABLED: ${{ vars.VITE_PAYPAL_ENABLED }}
       - name: Deploy
         env:
           SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

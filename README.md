@@ -2,7 +2,7 @@
 
 A **Korean (2-set / 두벌식) typing practice tool** for foreign learners and teachers at university Korean language institutes (어학당) and language schools.
 Since the 2026-11-20 overhaul (REQ-016) it teaches typing only: letters, the Hangul course, quizzes, listening, translation and TOPIK writing were removed
-(institutes already teach Hangul). Typing practice is free; teacher class tools are the planned paid part (no payment yet, only "Pro (coming soon)" labels).
+(institutes already teach Hangul). Typing practice is free; teacher class tools are the paid part: Pro passes with **test-mode** payments (Toss, PayPal sandbox) on branch work since REQ-022, prices proposed, not live.
 
 Flow: **key positions → words → short sentences → long texts → games**, with speed and accuracy recorded. Visual tone follows STARROAD K-Pop Typing
 (butter gradient, charcoal keycap buttons, amber accent, Space Mono + Pretendard, `src/styles.css`).
@@ -20,6 +20,7 @@ Not affiliated with or endorsed by Hancom Inc. or Hancom Typing (한컴타자연
 | `#/records` | Best/last speed, accuracy, per-stage best, mistakes by finger, recent rounds, CSV, delete, instructor "open every stage" switch |
 | `#/class` (`#/classroom`) | Sign in, create a class / join with a 6-character code, teacher dashboard, student view |
 | `#/keyboard`, `#/start`, `#/privacy` | Keyboard and finger table, page for institutes (free vs Pro), privacy draft |
+| `#/pro` | Pro passes (30 days / 1 year, one-time, test mode). Payment returns (`?pay=toss`, `paypal`, `cancel`, `fail`) land here |
 | old `#/course`, `#/unit/…`, `#/letters`, `#/listen`, `#/topik`, `#/mytext`, … | "This page has moved on" card (old bookmarks do not break) |
 
 ## Key-position stages (`src/data/stages.ts`)
@@ -81,10 +82,15 @@ the class average and the weakest finger. Students see their own stage and an op
   (**not deployed**; needs the owner's approval).
 - Without `VITE_FIREBASE_*` the Class page shows a notice and a sample-data preview; nothing is sent anywhere.
 
-## Pro (coming soon)
+## Pro passes (REQ-022, TEST MODE ONLY)
 
-Display-only labels on planned paid teacher features: weakest finger per student, several classes per teacher, class CSV, teacher-assigned texts, weekly report.
-There is no plan check, lock, price or payment code. Options for the owner: `docs/overhaul/plan_1120.md` §7.
+- Plans: `functions/src/billing.ts` `PLANS` decides the price (proposed: 30 days 9,900원 / US$7.00, 1 year 99,000원 / US$70.00, no auto-renewal). `src/data/plans.ts` shows the same numbers; `tests/billing.test.ts` keeps them equal.
+- Flow: `#/pro` → `createOrder` (server writes `orders/{id}` with its own price) → Toss payment window or PayPal sandbox approval → back to `/?pay=...` → `confirmToss` / `capturePaypal` call the provider, check status, order id, amount and currency, then add days to `entitlements/{uid}` once (transaction; a repeat call returns the same result).
+- Only test keys: Toss secrets must start `test_sk_` / `test_gsk_` (others are refused before any call), PayPal goes to `api-m.sandbox.paypal.com` only, the page ignores a non-test Toss client key.
+- Rules: `orders` and `entitlements` are read by their owner only and written by functions only (`npm run test:rules`).
+- Gate: `PRO_ENFORCE=on` (functions env) limits teachers without Pro to one class. Default off, so the free preview stays as promised. Labels "Pro (coming soon)" elsewhere are unchanged.
+- Settings: Functions secrets `TOSS_SECRET_KEY`, `PAYPAL_CLIENT_ID`, `PAYPAL_SECRET` (`firebase functions:secrets:set NAME`; **set them before deploying functions**, or the deploy stops), build vars `VITE_TOSS_CLIENT_KEY` (test_ck_...), `VITE_PAYPAL_ENABLED=1`. Optional functions env `APP_ORIGINS`, `PRO_ENFORCE`.
+- Legal frames (not legal advice, business facts blank): `docs/legal/`.
 
 ## Typing levels and games
 
