@@ -7,6 +7,7 @@ import { KIND_LABEL, LEVEL_LABEL, TEXT_SETS } from '../src/data/texts';
 import { FINGERS } from '../src/lib/fingers';
 import { BEAUTIFUL_SETS } from '../src/data/beautiful';
 import { BADGES } from '../src/lib/game';
+import { PLAN_LIST } from '../src/data/plans';
 
 (globalThis as any).localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const { detectLang, tr, trf, loc, LANGS, HTML_LANG } = await import('../src/lib/i18n');
@@ -14,7 +15,7 @@ const { detectLang, tr, trf, loc, LANGS, HTML_LANG } = await import('../src/lib/
 // Every screen's inline L('English', '한국어') / tr(lang, ...) / trf(lang, ...) pairs must be in the ja and zh tables.
 const FILES = [
   'pages/Home', 'pages/BeautifulPage', 'pages/DrillPage', 'pages/TextPracticePage', 'pages/RecordsPage', 'pages/GamesPage', 'pages/ClassPage',
-  'pages/StartPage', 'pages/KeyboardPage', 'pages/PrivacyPage', 'components/Practice', 'components/PracticeRunner',
+  'pages/StartPage', 'pages/ProPage', 'pages/KeyboardPage', 'pages/PrivacyPage', 'components/Practice', 'components/PracticeRunner',
   'components/Keyboard', 'components/Notices', 'components/GameResult', 'components/GameStatus', 'components/LevelCard',
   'components/Layout', 'components/ConsentBanner', 'components/ProBadge', 'components/KeySprint', 'components/WordBalloons', 'components/NextKey',
 ];
@@ -45,6 +46,7 @@ describe('ja / zh tables', () => {
     ...Object.values(FINGERS).map((f) => f.name.en),
     ...BADGES.flatMap((b) => [b.title.en, b.desc.en]),
     ...BEAUTIFUL_SETS.flatMap((b) => [b.title.en, b.source.en]),
+    ...PLAN_LIST.map((p) => p.name.en),
   ];
   it('cover every screen and data string', () => {
     const missingJa = need.filter((k) => !JA[k]);

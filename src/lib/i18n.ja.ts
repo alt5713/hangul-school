@@ -383,5 +383,22 @@ export const JA: Record<string, string> = {
   "Usage statistics (only if you allow it): Google Analytics sets cookies and receives the pages you open, your browser and device type, and your approximate location (country and city, worked out from your IP address). Google processes this outside Korea. What you type, your nickname and your email are not sent to it.": "利用統計(許可した場合のみ): Google AnalyticsがCookieを保存し、開いた画面、ブラウザと端末の種類、おおよその位置(IPアドレスから推定した国と都市)を受け取ります。この情報はGoogleが韓国の外で処理します。入力した文字、ニックネーム、メールアドレスは送信されません。",
   "Usage statistics are on.": "利用統計はオンです。",
   "Usage statistics are off.": "利用統計はオフです。",
-  "Turn off": "オフにする"
+  "Turn off": "オフにする",
+  "See Pro passes (test payments)": "Proプランを見る(テスト決済)",
+  "PRO FOR TEACHERS": "講師向け Pro",
+  "Hangul School Pro": "ハングルスクール Pro",
+  "TEST MODE: payments use test keys. No real money is charged.": "テストモード: テスト用キーで決済します。実際のお金は請求されません。",
+  "One-time passes, no automatic renewal. Students always practise for free.": "1回払いの利用券です。自動更新はありません。学生の練習はいつでも無料です。",
+  "Pro is on until {date}.": "Pro 利用中: {date}まで。",
+  "Payments are not set up on this site yet.": "このサイトではまだ決済が設定されていません。",
+  "Sign in on the Class page first": "まずクラス画面でログインしてください",
+  "Guest accounts cannot buy Pro. Sign in with email or Google on the Class page.": "ゲストアカウントでは購入できません。クラス画面でメールまたはGoogleでログインしてください。",
+  "Card (Toss, Korea)": "カード決済(Toss・韓国)",
+  "A payment method stays off until its test key is set.": "テスト用キーが設定されるまで、その決済ボタンはオフです。",
+  "Pro adds several classes per teacher, mistakes by finger for each student and class records as CSV. Refunds: see the refund policy before paying.": "Proでは講師1人で複数クラス、学生ごとの指別ミス、クラス記録のCSV出力が使えます。返金については決済前に返金ポリシーをご確認ください。",
+  "Payment cancelled. Nothing was charged.": "決済をキャンセルしました。請求はありません。",
+  "The payment did not go through.": "決済が完了しませんでした。",
+  "Payment confirmed (test mode). Pro is on.": "決済を確認しました(テストモード)。Proがオンになりました。",
+  "Pro, 30 days": "Pro 30日",
+  "Pro, 1 year": "Pro 1年"
 };

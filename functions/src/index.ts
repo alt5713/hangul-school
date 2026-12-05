@@ -2,11 +2,16 @@ import { initializeApp } from 'firebase-admin/app';
 import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { setGlobalOptions } from 'firebase-functions/v2';
 import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/https';
+import { defineSecret } from 'firebase-functions/params';
 import {
   MAX_CLASSES_PER_STUDENT, MAX_CLASSES_PER_TEACHER, MAX_CLASS_SIZE,
   applyRound, cleanName, emptyStats, generateCode, joinAttempt, normalizeCode, submitGapOk, validateRound,
   type MemberStats,
 } from './logic';
+import {
+  FREE_CLASS_LIMIT, PLANS, checkPaypalCapture, checkTossConfirm, checkTossReturn, extendUntil, isOrderId, isPro,
+  newOrderId, parseOrigins, paypalCapture, paypalCreate, priceFor, safeReturnUrl, tossConfirm, type Order,
+} from './billing';
 
 /**
  * Data model (all writes go through these functions; see firestore.rules):
@@ -17,6 +22,8 @@ import {
  *                                     fingerKeys, fingerMiss on 2026-11-20 (added only; old documents lack them).
  *   userClasses/{uid}                 { classIds: string[] }            read by the user
  *   joinAttempts/{uid}                { windowStart, fails }            server-only (wrong-code rate limit)
+ *   orders/{orderId}                  { uid, planId, provider, amount, currency, days, status, ... }  read by its buyer
+ *   entitlements/{uid}                { proUntil, lastOrderId, updatedAt }                          read by the user
  * No email or other personal data is stored on class documents.
  */
 initializeApp();
@@ -24,6 +31,22 @@ initializeApp();
 // maxInstances caps runaway cost: an abusive burst cannot fan out to unlimited instances.
 setGlobalOptions({ region: 'asia-northeast3', maxInstances: 10 });
 const db = getFirestore();
+
+// Payments, TEST MODE ONLY (REQ-022). Set with `firebase functions:secrets:set NAME` before deploying functions.
+const TOSS_SECRET_KEY = defineSecret('TOSS_SECRET_KEY'); // test_sk_... or test_gsk_...
+const PAYPAL_CLIENT_ID = defineSecret('PAYPAL_CLIENT_ID'); // sandbox app
+const PAYPAL_SECRET = defineSecret('PAYPAL_SECRET'); // sandbox app
+// Non-secret settings with defaults in code, so deploys never stop to ask (override with functions/.env.<project>).
+// Sites a buyer may be sent back to after paying (no open redirect).
+const APP_ORIGINS = () => process.env.APP_ORIGINS
+  || 'https://starroad-hangul-school.web.app,https://hangul-school.vercel.app,http://localhost:5173,http://127.0.0.1:5173';
+// "on": without Pro a teacher keeps FREE_CLASS_LIMIT classes. Off by default: the preview stays free.
+const proEnforced = () => process.env.PRO_ENFORCE === 'on';
+
+async function proUntilOf(uid: string): Promise<number | null> {
+  const snap = await db.collection('entitlements').doc(uid).get();
+  return snap.exists ? (snap.data()!.proUntil as Timestamp | undefined)?.toMillis() ?? null : null;
+}
 
 function requireUser(req: CallableRequest) {
   if (!req.auth) throw new HttpsError('unauthenticated', 'Sign in first.');
@@ -40,6 +63,9 @@ export const createClass = onCall(async (req) => {
 
   const owned = await db.collection('classes').where('ownerUid', '==', auth.uid).count().get();
   if (owned.data().count >= MAX_CLASSES_PER_TEACHER) throw new HttpsError('resource-exhausted', 'Too many classes.');
+  if (proEnforced() && owned.data().count >= FREE_CLASS_LIMIT && !isPro(await proUntilOf(auth.uid), Date.now())) {
+    throw new HttpsError('failed-precondition', 'More than one class needs Pro.');
+  }
 
   const classRef = db.collection('classes').doc();
   for (let i = 0; i < 8; i++) {
@@ -157,4 +183,114 @@ export const leaveClass = onCall(async (req) => {
     tx.set(ucRef, { classIds: ids.filter((i) => i !== classId) });
   });
   return { ok: true };
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Pro passes (REQ-022). The page sends a plan id; the price comes from PLANS. Orders and entitlements are written
+// here only (firestore.rules). A payment counts only after the provider's confirm / capture API agrees with the order.
+
+const requireTeacher = (req: CallableRequest) => {
+  const auth = requireUser(req);
+  if (isAnonymous(req)) throw new HttpsError('permission-denied', 'Sign in with an email or Google account to buy Pro.');
+  return auth;
+};
+
+async function loadOrder(uid: string, orderId: unknown): Promise<Order> {
+  if (!isOrderId(orderId)) throw new HttpsError('invalid-argument', 'Unknown order.');
+  const snap = await db.collection('orders').doc(orderId).get();
+  if (!snap.exists || snap.data()!.uid !== uid) throw new HttpsError('not-found', 'Unknown order.');
+  if (snap.data()!.status === 'failed') throw new HttpsError('failed-precondition', 'This order was refused. Start a new one.');
+  return { id: snap.id, ...(snap.data() as Omit<Order, 'id'>) };
+}
+
+/** Mark the order paid and add its days to the buyer's Pro, once. A second call returns the same result. */
+async function grant(order: Order, extra: Record<string, unknown>) {
+  const orderRef = db.collection('orders').doc(order.id);
+  const entRef = db.collection('entitlements').doc(order.uid);
+  return db.runTransaction(async (tx) => {
+    const [o, e] = await Promise.all([tx.get(orderRef), tx.get(entRef)]);
+    const current = e.exists ? (e.data()!.proUntil as Timestamp | undefined)?.toMillis() ?? null : null;
+    if (o.data()?.status === 'paid') return { proUntil: current, already: true };
+    const until = extendUntil(current, Date.now(), order.days);
+    tx.update(orderRef, { status: 'paid', paidAt: FieldValue.serverTimestamp(), ...extra });
+    tx.set(entRef, { proUntil: Timestamp.fromMillis(until), lastOrderId: order.id, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    return { proUntil: until, already: false };
+  });
+}
+
+const fail = async (order: Order, reason: string) => {
+  await db.collection('orders').doc(order.id).update({ status: 'failed', failReason: reason.slice(0, 200) });
+  throw new HttpsError('failed-precondition', `Payment not accepted: ${reason}`);
+};
+
+/** Start a purchase. Toss: returns the order for the payment window. PayPal: returns the sandbox approval page. */
+export const createOrder = onCall({ secrets: [PAYPAL_CLIENT_ID, PAYPAL_SECRET] }, async (req) => {
+  const auth = requireTeacher(req);
+  const planId = req.data?.planId;
+  const provider = req.data?.provider;
+  const price = priceFor(planId, provider);
+  if (!price) throw new HttpsError('invalid-argument', 'Unknown plan or payment method.');
+  const returnUrl = safeReturnUrl(req.data?.returnUrl, parseOrigins(APP_ORIGINS()));
+  if (!returnUrl) throw new HttpsError('invalid-argument', 'Return address is not one of our sites.');
+
+  const plan = PLANS[planId as string];
+  const order: Order = {
+    id: newOrderId(), uid: auth.uid, planId: planId as string, provider, days: plan.days,
+    amount: price.amount, currency: price.currency, status: 'created',
+  };
+  const doc = { uid: order.uid, planId: order.planId, provider, amount: order.amount, currency: order.currency, days: order.days,
+    status: 'created', test: true, createdAt: FieldValue.serverTimestamp() };
+
+  if (provider === 'toss') {
+    await db.collection('orders').doc(order.id).set(doc);
+    return { orderId: order.id, provider, amount: order.amount, currency: order.currency, orderName: plan.name.ko };
+  }
+  let made;
+  try {
+    made = await paypalCreate(fetch as any, { clientId: PAYPAL_CLIENT_ID.value(), secret: PAYPAL_SECRET.value() }, order,
+      plan.name.en, `${returnUrl}?pay=paypal&order=${order.id}`, `${returnUrl}?pay=cancel#/pro`);
+  } catch (e: any) {
+    throw new HttpsError('unavailable', e?.message ?? 'PayPal is not available.');
+  }
+  await db.collection('orders').doc(order.id).set({ ...doc, paypalOrderId: made.paypalOrderId });
+  return { orderId: order.id, provider, amount: order.amount, currency: order.currency, approveUrl: made.approveUrl };
+});
+
+/** Toss success page -> here. Checks the amount against the order, then asks Toss to confirm it. */
+export const confirmToss = onCall({ secrets: [TOSS_SECRET_KEY] }, async (req) => {
+  const auth = requireTeacher(req);
+  const order = await loadOrder(auth.uid, req.data?.orderId);
+  if (order.status === 'paid') return { proUntil: await proUntilOf(auth.uid), already: true };
+  const back = checkTossReturn(order, req.data?.amount);
+  if (!back.ok) return fail(order, back.reason);
+  const paymentKey = typeof req.data?.paymentKey === 'string' ? req.data.paymentKey.slice(0, 200) : '';
+  if (!paymentKey) throw new HttpsError('invalid-argument', 'paymentKey is required.');
+  let resp;
+  try {
+    resp = await tossConfirm(fetch as any, TOSS_SECRET_KEY.value(), { paymentKey, orderId: order.id, amount: order.amount as number });
+  } catch (e: any) {
+    // Not marked failed: the call may be retried (Toss confirm is idempotent per order id).
+    throw new HttpsError('unavailable', e?.message ?? 'Toss confirm failed');
+  }
+  const ok = checkTossConfirm(order, resp);
+  if (!ok.ok) return fail(order, ok.reason);
+  return grant(order, { paymentKey });
+});
+
+/** PayPal return page -> here. Captures the approved sandbox order and checks it against ours. */
+export const capturePaypal = onCall({ secrets: [PAYPAL_CLIENT_ID, PAYPAL_SECRET] }, async (req) => {
+  const auth = requireTeacher(req);
+  const order = await loadOrder(auth.uid, req.data?.orderId);
+  if (order.status === 'paid') return { proUntil: await proUntilOf(auth.uid), already: true };
+  if (order.provider !== 'paypal') throw new HttpsError('invalid-argument', 'Not a PayPal order.');
+  let resp;
+  try {
+    resp = await paypalCapture(fetch as any, { clientId: PAYPAL_CLIENT_ID.value(), secret: PAYPAL_SECRET.value() }, order);
+  } catch (e: any) {
+    // Not marked failed: the call may be retried (PayPal-Request-Id makes the capture idempotent).
+    throw new HttpsError('unavailable', e?.message ?? 'PayPal capture failed');
+  }
+  const ok = checkPaypalCapture(order, resp);
+  if (!ok.ok) return fail(order, ok.reason);
+  return grant(order, { paypalCaptureId: resp.purchase_units?.[0]?.payments?.captures?.[0]?.id ?? null });
 });

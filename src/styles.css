@@ -316,3 +316,6 @@ th { color: var(--muted); font-weight: 600; }
 .word-card .wc-en { font-size: 14px; }
 .word-card .wc-ex { color: var(--accent2); margin-top: 6px; }
 .word-card .wc-ex-en { font-size: 13px; }
+
+/* REQ-022: test-mode line on the Pro page */
+.pro-test { margin: 8px 0; padding: 8px 12px; border: 1px dashed var(--accent); border-radius: var(--radius); background: var(--panel2); font-weight: 600; }

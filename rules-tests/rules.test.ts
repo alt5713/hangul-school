@@ -25,6 +25,8 @@ beforeEach(async () => {
     await setDoc(doc(db, 'classes/c2'), { name: 'Other', ownerUid: 'teacher2', code: 'ZZZ999', memberCount: 0 });
     await setDoc(doc(db, 'classCodes/ABC234'), { classId: 'c1' });
     await setDoc(doc(db, 'userClasses/s1'), { classIds: ['c1'] });
+    await setDoc(doc(db, 'entitlements/teacher'), { proUntil: 1, lastOrderId: 'hs_x' });
+    await setDoc(doc(db, 'orders/o1'), { uid: 'teacher', planId: 'pro-30d', amount: 9900, status: 'paid' });
   });
 });
 
@@ -75,5 +77,25 @@ describe('writes are server-only', () => {
   it('users read only their own userClasses', async () => {
     await assertSucceeds(getDoc(doc(as('s1'), 'userClasses/s1')));
     await assertFails(getDoc(doc(as('s3'), 'userClasses/s1')));
+  });
+});
+
+describe('Pro passes (REQ-022)', () => {
+  it('a user reads only their own entitlement', async () => {
+    await assertSucceeds(getDoc(doc(as('teacher'), 'entitlements/teacher')));
+    await assertFails(getDoc(doc(as('s1'), 'entitlements/teacher')));
+    await assertFails(getDoc(doc(as(null), 'entitlements/teacher')));
+  });
+  it('nobody can give themselves Pro or write an order from the browser', async () => {
+    await assertFails(setDoc(doc(as('teacher'), 'entitlements/teacher'), { proUntil: 9e15 }));
+    await assertFails(setDoc(doc(as('s1'), 'entitlements/s1'), { proUntil: 9e15 }));
+    await assertFails(updateDoc(doc(as('teacher'), 'orders/o1'), { status: 'paid' }));
+    await assertFails(setDoc(doc(as('s1'), 'orders/o2'), { uid: 's1', status: 'paid' }));
+  });
+  it('a buyer reads their own orders only', async () => {
+    await assertSucceeds(getDoc(doc(as('teacher'), 'orders/o1')));
+    await assertFails(getDoc(doc(as('s1'), 'orders/o1')));
+    await assertSucceeds(getDocs(query(collection(as('teacher'), 'orders'), where('uid', '==', 'teacher'))));
+    await assertFails(getDocs(collection(as('teacher'), 'orders')));
   });
 });

@@ -9,6 +9,7 @@ import { BeautifulListPage, BeautifulPracticePage } from './pages/BeautifulPage'
 import { RecordsPage } from './pages/RecordsPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { StartPage } from './pages/StartPage';
+import { ProPage } from './pages/ProPage';
 import { ErrorBoundary, NotFound, Notices, Retired } from './components/Notices';
 import { GamePlayPage, GamesPage } from './pages/GamesPage';
 import { useLang } from './lib/i18n';
@@ -16,6 +17,8 @@ import { useLang } from './lib/i18n';
 const RETIRED = new Set(['course', 'lessons', 'unit', 'syllabus', 'letters', 'build', 'listen', 'topik', 'mytext', 'mine']);
 
 function currentRoute() {
+  // Back from a payment page (Toss / PayPal add ?pay=... to our address): finish it on the Pro page.
+  if (new URLSearchParams(window.location.search).has('pay')) return '/pro';
   const h = window.location.hash.replace(/^#/, '') || '/';
   return h.split('#')[0] || '/';
 }
@@ -53,6 +56,7 @@ export default function App() {
   else if (section === 'class' || section === 'classroom') page = <ClassPage />;
   else if (section === 'keyboard') page = <KeyboardPage />;
   else if (section === 'start') page = <StartPage />;
+  else if (section === 'pro') page = <ProPage />;
   else if (section === 'privacy') page = <PrivacyPage />;
   else if (RETIRED.has(section)) page = <Retired />;
   else if (!section) page = <Home />;

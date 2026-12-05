@@ -1,0 +1,72 @@
+{
+  "_read_me": "Business facts for the footer and the legal pages. Fill every value yourself; nothing here is filled in for you. 사업자 정보는 직접 채워 주세요. 법률 자문이 아니에요.",
+  "market": "both",
+  "fields": {
+    "company_name": {
+      "ko": "상호",
+      "en": "Legal business name",
+      "law": "[전자상거래법 제10조 제1항](https://www.law.go.kr/법령/전자상거래등에서의소비자보호에관한법률/제10조)",
+      "value": ""
+    },
+    "representative": {
+      "ko": "대표자 성명",
+      "en": "Representative",
+      "law": "[전자상거래법 제10조 제1항](https://www.law.go.kr/법령/전자상거래등에서의소비자보호에관한법률/제10조)",
+      "value": ""
+    },
+    "business_number": {
+      "ko": "사업자등록번호",
+      "en": "Business registration number",
+      "law": "[전자상거래법 제10조 제1항](https://www.law.go.kr/법령/전자상거래등에서의소비자보호에관한법률/제10조)",
+      "value": ""
+    },
+    "mail_order_number": {
+      "ko": "통신판매업 신고번호",
+      "en": "Mail-order business report number",
+      "law": "[전자상거래법 제13조 제1항](https://www.law.go.kr/법령/전자상거래등에서의소비자보호에관한법률/제13조)",
+      "value": ""
+    },
+    "mail_order_office": {
+      "ko": "신고기관",
+      "en": "Reported to",
+      "law": "[전자상거래법 제13조 제1항](https://www.law.go.kr/법령/전자상거래등에서의소비자보호에관한법률/제13조)",
+      "value": ""
+    },
+    "address": {
+      "ko": "영업소 주소",
+      "en": "Business address",
+      "law": "[전자상거래법 제10조 제1항](https://www.law.go.kr/법령/전자상거래등에서의소비자보호에관한법률/제10조)",
+      "value": ""
+    },
+    "phone": {
+      "ko": "전화번호",
+      "en": "Phone",
+      "law": "[전자상거래법 제10조 제1항](https://www.law.go.kr/법령/전자상거래등에서의소비자보호에관한법률/제10조)",
+      "value": ""
+    },
+    "email": {
+      "ko": "전자우편주소",
+      "en": "Email",
+      "law": "[전자상거래법 제10조 제1항](https://www.law.go.kr/법령/전자상거래등에서의소비자보호에관한법률/제10조)",
+      "value": ""
+    },
+    "hosting": {
+      "ko": "호스팅서비스 제공자",
+      "en": "Hosting provider",
+      "law": "[전자상거래법 제10조 제1항](https://www.law.go.kr/법령/전자상거래등에서의소비자보호에관한법률/제10조) 및 같은 법 시행령",
+      "value": ""
+    },
+    "privacy_officer_name": {
+      "ko": "개인정보 보호책임자 성명",
+      "en": "Privacy officer",
+      "law": "[개인정보 보호법 제30조 제1항](https://www.law.go.kr/법령/개인정보보호법/제30조)",
+      "value": ""
+    },
+    "privacy_officer_contact": {
+      "ko": "개인정보 보호책임자 연락처",
+      "en": "Privacy officer contact",
+      "law": "[개인정보 보호법 제30조 제1항](https://www.law.go.kr/법령/개인정보보호법/제30조)",
+      "value": ""
+    }
+  }
+}

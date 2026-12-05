@@ -383,5 +383,22 @@ export const ZH: Record<string, string> = {
   "Usage statistics (only if you allow it): Google Analytics sets cookies and receives the pages you open, your browser and device type, and your approximate location (country and city, worked out from your IP address). Google processes this outside Korea. What you type, your nickname and your email are not sent to it.": "使用统计(仅在你允许时)：Google Analytics 会保存 Cookie，并接收你打开的页面、浏览器和设备类型，以及大致位置(根据 IP 地址推测的国家和城市)。这些信息由 Google 在韩国境外处理。你输入的内容、昵称和电子邮箱不会发送给它。",
   "Usage statistics are on.": "使用统计已开启。",
   "Usage statistics are off.": "使用统计已关闭。",
-  "Turn off": "关闭"
+  "Turn off": "关闭",
+  "See Pro passes (test payments)": "查看 Pro 方案(测试支付)",
+  "PRO FOR TEACHERS": "教师版 Pro",
+  "Hangul School Pro": "韩文学校 Pro",
+  "TEST MODE: payments use test keys. No real money is charged.": "测试模式：使用测试密钥支付，不会扣除真实费用。",
+  "One-time passes, no automatic renewal. Students always practise for free.": "一次性购买的使用券，不会自动续费。学生练习始终免费。",
+  "Pro is on until {date}.": "Pro 有效期至 {date}。",
+  "Payments are not set up on this site yet.": "本网站尚未开通支付。",
+  "Sign in on the Class page first": "请先在班级页面登录",
+  "Guest accounts cannot buy Pro. Sign in with email or Google on the Class page.": "访客账号无法购买。请在班级页面用邮箱或 Google 登录。",
+  "Card (Toss, Korea)": "银行卡支付(Toss，韩国)",
+  "A payment method stays off until its test key is set.": "在设置测试密钥之前，对应的支付按钮保持关闭。",
+  "Pro adds several classes per teacher, mistakes by finger for each student and class records as CSV. Refunds: see the refund policy before paying.": "Pro 包含一位教师管理多个班级、每位学生的手指错误统计和班级记录 CSV 导出。退款事宜请在付款前查看退款政策。",
+  "Payment cancelled. Nothing was charged.": "已取消支付，未产生任何费用。",
+  "The payment did not go through.": "支付未完成。",
+  "Payment confirmed (test mode). Pro is on.": "支付已确认(测试模式)。Pro 已开启。",
+  "Pro, 30 days": "Pro 30天",
+  "Pro, 1 year": "Pro 1年"
 };

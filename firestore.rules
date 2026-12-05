@@ -45,6 +45,16 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Pro passes (REQ-022). Written by functions only, after the payment provider confirms the payment.
+    match /entitlements/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+    match /orders/{orderId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

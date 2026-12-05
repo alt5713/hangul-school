@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:rules": "firebase emulators:exec --only firestore --project demo-hangul-school \"vitest run --config vitest.rules.config.ts\"",
-    "test:e2e": "npm --prefix functions run build && firebase emulators:exec --only auth,functions,firestore --project demo-hangul-school \"vitest run --config vitest.e2e.config.ts\""
+    "test:e2e": "npm --prefix functions run build && printf '# made by npm run test:e2e (demo project only)\\nPRO_ENFORCE=on\\n' > functions/.env.demo-hangul-school && firebase emulators:exec --only auth,functions,firestore --project demo-hangul-school \"vitest run --config vitest.e2e.config.ts\""
   },
   "dependencies": {
     "firebase": "^13.2.0",
