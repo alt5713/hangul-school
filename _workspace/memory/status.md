@@ -1,7 +1,8 @@
 # status
 
 ## 진행 상황
-- (2026-12-03) REQ-021: GA4 이용 통계(해외 사용 확인용). 동의 띠에서 허용한 방문자만 수집, VITE_GA_MEASUREMENT_ID 가 있을 때만 켜짐. 브랜치 claude/stoic-fermat-r9l3rc, 테스트 117·tsc·빌드 통과, 머지·배포 전. 실제 GA4 수신 미검증.
+- (2026-12-09) REQ-023: firebase 13.4.0, 호환 범위 보안 수정. 운영 의존성 경고 루트 5 → 4건(@grpc/grpc-js, 상위 수정 없음), functions 2 → 0건. 브랜치 claude/stoic-fermat-r9l3rc, 머지 전.
+- (2026-12-03) REQ-021: GA4 이용 통계(해외 사용 확인용). 동의 띠에서 허용한 방문자만 수집. 측정 ID 는 GitHub Actions 변수 VITE_GA_MEASUREMENT_ID. 12-03 main 머지(PR #21)·hosting 배포 완료. 실제 GA4 수신 미검증.
 - (2026-12-01) REQ-020: 체험 링크(?trial=, "체험 모드" 띠) 제거. REQ-019 낯설고 예쁜 우리말 40낱말은 11-30 main 머지(PR #19)·hosting 배포 완료.
 - (2026-11-30) REQ-019: 글 연습에 "낯설고 예쁜 우리말" 코너(#/beautiful, 40낱말 4묶음, 뜻풀이·예문 직접 작성, 낱말 → 예문 타자). 브랜치 claude/overhaul-1120(main 1ff07f1에서 다시 시작). 뜻풀이·예문 교원 검수 전.
 - (2026-11-22) REQ-017 검색·AI검색 공개 정보 보강(브랜치 claude/seo-geo-1122, Draft PR): canonical·og·JSON-LD·정적 소개(Quick answer·FAQ)·robots·sitemap·llms.txt·teachers.html·og-image. 앱 동작 변경 없음. 테스트 101·tsc·빌드 통과, 배포 전(대표님 승인 대기).
@@ -21,7 +22,8 @@
 - 반 쓰기는 전부 서버 함수, 서버 리전 서울, 강사 스위치 hs.settings.v1 유지. 체험 링크(hs.trial.v1)는 2026-12-01 제거.
 
 ## 다음 할 일
-- 대표님: GitHub Actions Variables 에 VITE_GA_MEASUREMENT_ID(G-...) 등록 → REQ-021 머지 → hosting 배포 → GA4 실시간 보고서 확인.
+- 대표님: GA4 실시간·국가 보고서에서 수신 확인. REQ-023 머지. Dependabot 알림 켜기. Actions 변수 VITE_TRIAL_CODES 삭제 가능.
+- 개발 도구 메이저 올림(vite 8, vitest 5, firebase-tools 15) 여부 결정: 전체 npm audit 경고가 남아 있음.
 - 대표님: 유료 기능 범위 결정, rules_change_1120 승인, 원칙 제안 반영, PR 검토·머지, 배포(functions 먼저).
 - 미리보기 배포: Firebase 인증이 있는 환경에서 docs/signals/preview-deploy.error 의 명령 실행.
 - ja/zh 원어민 검수, 연습 글(src/data/texts.ts) 한국어 교원 검수, 통과 기준을 실제 학습자로 조정.
